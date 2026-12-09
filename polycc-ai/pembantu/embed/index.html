@@ -1,0 +1,47 @@
+<!doctype html><html lang='ms'><head><script>window.POLYCC_BASE="../../../"</script><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>POLYCC AI - Pembantu Maya</title><link href='https://fonts.googleapis.com/css?family=Jost:400,500,600,700&display=swap' rel='stylesheet'><link rel='stylesheet' href='../../../ai/kit/kit.css'></head><body class='kai-bare'><link rel="stylesheet" href="../../../ai/pembantu/assistant.css">
+<section class="pmbp" data-pembantu-page>
+  <div class="pmbp-hero">
+    <div class="pmbp-wrap">
+      <span class="pmbp-proto">Prototaip &middot; data sebenar laman POLYCC</span>
+      <h1>Pembantu Maya POLYCC 2.0</h1>
+      <p data-ms="Bot FAQ laman ini, dinaik taraf: menjawab daripada tarikh kemasukan, 182 program, 138 institusi, 52 garis panduan dan 300 berita, dan sentiasa menunjukkan sumbernya."
+         data-en="The site's FAQ bot, upgraded: it answers from intake dates, 182 programmes, 138 institutions, 52 guidelines and 300 news posts, and always shows its sources.">Bot FAQ laman ini, dinaik taraf: menjawab daripada tarikh kemasukan, 182 program, 138 institusi, 52 garis panduan dan 300 berita, dan sentiasa menunjukkan sumbernya.</p>
+      <button type="button" class="pmbp-demo" data-pmb-demo>&#9654; <span data-ms="Main demo" data-en="Play demo">Main demo</span></button>
+    </div>
+  </div>
+  <div class="pmbp-wrap pmbp-grid">
+    <div class="pmbp-chat" data-pembantu-mount></div>
+    <aside class="pmbp-side">
+      <div class="pmbp-box">
+        <h2 data-ms="Contoh soalan" data-en="Sample questions">Contoh soalan</h2>
+        <div class="pmbp-samples">
+          <button type="button" data-pmb-ask="Bila pendaftaran Sesi II 2026/2027?">Bila pendaftaran Sesi II 2026/2027?</button>
+          <button type="button" data-pmb-ask="Boleh saya masuk Diploma Kejuruteraan Awam dengan SPM saya?">Boleh saya masuk Diploma Kejuruteraan Awam dengan SPM saya?</button>
+          <button type="button" data-pmb-ask="kk dekat kuantan">kk dekat kuantan</button>
+          <button type="button" data-pmb-ask="Pelajar boleh merokok di kampus?">Pelajar boleh merokok di kampus?</button>
+          <button type="button" data-pmb-ask="ada biasiswa tak?">ada biasiswa tak?</button>
+        </div>
+      </div>
+      <div class="pmbp-box">
+        <h2 data-ms="Apa yang baharu" data-en="What is new">Apa yang baharu</h2>
+        <ul class="pmbp-list">
+          <li data-ms="Setiap jawapan memetik 1-3 sumber, termasuk halaman PDF tepat." data-en="Every answer cites 1-3 sources, down to the PDF page.">Setiap jawapan memetik 1-3 sumber, termasuk halaman PDF tepat.</li>
+          <li data-ms="Faham slang dan salah ejaan: 'nak masuk poli', 'kk dekat kuantan'." data-en="Understands slang and typos: 'nak masuk poli', 'kk dekat kuantan'.">Faham slang dan salah ejaan: 'nak masuk poli', 'kk dekat kuantan'.</li>
+          <li data-ms="Hantar terus ke Cari Program atau Tanya Dokumen bila soalan perlukan lebih." data-en="Hands over to Cari Program or Tanya Dokumen when a question needs more.">Hantar terus ke Cari Program atau Tanya Dokumen bila soalan perlukan lebih.</li>
+          <li data-ms="Jujur bila tidak pasti, dan tawarkan 'Chat dengan admin'." data-en="Honest when unsure, and offers 'Chat dengan admin'.">Jujur bila tidak pasti, dan tawarkan 'Chat dengan admin'.</li>
+          <li data-ms="BM dan English. Kandungan BM dipetik asal." data-en="BM and English. Malay content is quoted as-is.">BM dan English. Kandungan BM dipetik asal.</li>
+        </ul>
+      </div>
+      <p class="pmbp-fine" data-ms="Prototaip. Semua jawapan dibina dalam pelayar dengan peraturan tempatan, tanpa perkhidmatan AI luar. Yuran: belum disediakan oleh JPPKK." data-en="Prototype. All answers are built in the browser with local rules, no external AI service. Fees: not yet published by JPPKK.">Prototaip. Semua jawapan dibina dalam pelayar dengan peraturan tempatan, tanpa perkhidmatan AI luar. Yuran: belum disediakan oleh JPPKK.</p>
+    </aside>
+  </div>
+</section>
+<script>
+document.addEventListener("pembantu:lang", function (e) {
+  document.querySelectorAll("[data-pembantu-page] [data-ms]").forEach(function (n) {
+    n.textContent = n.getAttribute(e.detail === "en" ? "data-en" : "data-ms");
+  });
+});
+</script>
+<script src="../../../ai/pembantu/launcher.js"></script>
+<link rel="stylesheet" href="../../../ai/kit/kit.css"><script src="../../../ai/kit/inject.js" defer></script><script src="../../../ai/pembantu/launcher.js" defer></script></body></html>

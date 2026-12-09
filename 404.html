@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>POLYCC</title><script>
+// Not in the copy: AI paths go to the hub, site paths to the live site.
+var p = location.pathname, i = p.indexOf("/v2/"), j = p.indexOf("/polycc-ai");
+if (j >= 0) location.replace(p.slice(0, j) + "/polycc-ai/");
+else if (i >= 0) location.replace("https://mypolycc.edu.my" + p.slice(i) + location.search);
+else location.replace("https://mypolycc.edu.my/v2/");
+</script>
