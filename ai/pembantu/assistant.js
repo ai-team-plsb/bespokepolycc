@@ -66,7 +66,8 @@
   var GREET = /^(?:hai+|hi+|hello|helo|hey|assalamualaikum|salam|selamat (?:pagi|petang|tengah hari|malam)|good (?:morning|afternoon|evening)|terima kasih|thanks?|thank you)(?![a-z])/;
   var ADMIN = W("admin", "manusia", "pegawai bertugas", "human", "live agent", "real person", "orang sebenar",
     "cakap dengan (?:orang|pegawai)", "talk to (?:a |an )?(?:person|human|officer|someone)");
-  var MICROC = W("micro c", "micro credentials?", "microcredentials?", "mikro kredensial", "kredensial mikro", "mc kolej komuniti");
+  var MICROC = W("micro c", "microc", "mikro c", "micro cred", "micro credentials?", "microcredentials?", "mikro kredensial",
+    "kredensial mikro", "mc kolej komuniti", "kursus mc", "yuran mc");
   var FEES = W("yuran", "bayaran", "fee", "fees", "tuition", "kos pengajian", "kos belajar", "berapa kos", "cost", "harga");
   var SCHOLAR = W("biasiswa", "pinjaman", "ptptn", "scholarships?", "loans?", "tajaan", "bantuan kewangan",
     "financial aid", "sponsorship");
@@ -513,7 +514,8 @@
   // Micro-C questions: answered from the portal FAQ copied into data.microc by tools/microc_extract.mjs.
   H.microc = function (t, lang) {
     // topic words say nothing about which FAQ fits; English words map to the BM words the FAQ uses
-    var TOPIC = /^(micro|mikro|credentials?|kredensial|microcredentials?)$/, EN = { apply: "mohon", application: "mohon",
+    var TOPIC = /^(micro|microc|mikro|credentials?|kredensial|microcredentials?|kolej|komuniti)$/, EN = { kursus: "program",
+      apply: "mohon", application: "mohon",
       fee: "yuran", fees: "yuran", cost: "yuran", eligible: "layak", qualify: "layak", recognised: "pengiktirafan",
       recognized: "pengiktirafan", accredited: "pengiktirafan", certificate: "pensijilan", after: "selepas", class: "kelas",
       classes: "kelas", benefits: "kelebihan", programmes: "program", courses: "program", why: "kenapa", how: "bagaimanakah",
@@ -529,7 +531,7 @@
     var count = mc.courses.length;
     return { answer: L(lang,
       best.a + "\nKolej Komuniti menawarkan " + count + " kursus Micro-C, RM" + mc.fee + " setiap pakej. Guna Kursus Pendek untuk cari kursus yang sesuai dengan minat dan negeri anda.",
-      "From the Micro-C FAQ (" + best.q + "):\n" + best.a + "\n" + BM_NOTE + "\nCommunity colleges offer " + count + " Micro-C courses at RM" + mc.fee +
+      BM_NOTE + "\nFrom the Micro-C FAQ:\n" + best.a + "\nCommunity colleges offer " + count + " Micro-C courses at RM" + mc.fee +
         " per package. Use Kursus Pendek to find one that fits your interest and state."),
       sources: [src("Soalan Lazim Micro-C", mc.source, "laman"), src("Senarai kursus Micro-C", mc.portal + "courses.asp", "laman")],
       handoff: { feature: "kursus-pendek", url: this.page("kursus-pendek"),
@@ -563,6 +565,8 @@
   Engine.prototype.answerSync = function (message, lang, history) {
     lang = lang === "en" ? "en" : "ms";
     var t = this.normalise(message), intent = this.classify(t);
+    // the spelling fixer can rewrite "microc", so also check the message as typed
+    if (intent !== "human_admin" && intent !== "microc" && this.d.microc && MICROC.test(fold(message))) intent = "microc";
     // a short follow-up ("dekat Ipoh?") borrows the subject of the previous question
     if ((intent === "general" || intent === "near") && t.split(" ").length <= 3 && history && history.length) {
       var prev = history.slice().reverse().filter(function (h) { return (h.role || "user") === "user" && h.text; })[0];

@@ -40,12 +40,16 @@ function panel(html, title) {
 }
 
 function parseCourse(id, html) {
-  const title = one(html.match(/<h2 class="section_title">([\s\S]*?)<\/h2>/)[1]);
+  const tm = html.match(/<h2 class="section_title">([\s\S]*?)<\/h2>/);
+  if (!tm) throw new Error("course " + id + ": title not found (portal layout changed?)");
+  const title = one(tm[1]);
   const name = title.replace(/^Sijil\s+/i, "");
   if (!FIELD[name]) throw new Error("course " + id + ": no field mapping for '" + name + "'");
   const synopsis = one(panel(html, "Sinopsis Program"));
   const outcomes = [...panel(html, "Ilmu yang akan dipelajari").matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => one(m[1])).filter(Boolean);
-  const reqHtml = html.slice(html.indexOf("Syarat Kemasukan"), html.indexOf('id="senarai_pakej"'));
+  const rs = html.indexOf("Syarat Kemasukan"), re = html.indexOf('id="senarai_pakej"');
+  if (rs < 0 || re < rs) throw new Error("course " + id + ": 'Syarat Kemasukan' or package list not found (portal layout changed?)");
+  const reqHtml = html.slice(rs, re);
   const requirements = [...reqHtml.matchAll(/team_title"><a[^>]*>([\s\S]*?)<\/a><\/div>\s*<div class="team_subtitle">([\s\S]*?)<\/div>/g)]
     .map((m) => one(m[1]) + ": " + one(m[2]).replace(/^\(|\)$/g, ""));
 
