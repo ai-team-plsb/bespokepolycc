@@ -35,6 +35,11 @@ The site is plain HTML, CSS, JS and JSON: no server, no API keys and no AI servi
 
 - The last four tools (Banding Program, Latihan Industri, Kursus Pendek, Cari Bantuan) live in `ai/px/` and use built-in demo data (fees, salaries, companies, aid schemes are examples), shown as DATA DEMO.
 
+- Kursus Pendek also recommends the 18 real Micro-C courses (fee, colleges by state, packages, entry requirements),
+  copied from the public portal https://ambilan.mypolycc.edu.my/MCV2/ on 2026-12-10 into `ai/px/microc-data.js`.
+  Pembantu Maya answers Micro-C questions from the same portal's FAQ (`microc` in `ai/pembantu/data/assistant.json`).
+  To refresh both: `node tools/microc_extract.mjs` (Node 18+), then `node --test "tests/*.test.mjs"`.
+
 - PDFs are not included. Links open the live PDF on mypolycc.edu.my at the cited page.
 - Canva, Power BI, Google Maps and Facebook embeds load live from their own sites.
 - Data was copied from the public site on 2026-12-09. Fees are not published by JPPKK, so none are shown.

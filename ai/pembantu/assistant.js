@@ -66,6 +66,7 @@
   var GREET = /^(?:hai+|hi+|hello|helo|hey|assalamualaikum|salam|selamat (?:pagi|petang|tengah hari|malam)|good (?:morning|afternoon|evening)|terima kasih|thanks?|thank you)(?![a-z])/;
   var ADMIN = W("admin", "manusia", "pegawai bertugas", "human", "live agent", "real person", "orang sebenar",
     "cakap dengan (?:orang|pegawai)", "talk to (?:a |an )?(?:person|human|officer|someone)");
+  var MICROC = W("micro c", "micro credentials?", "microcredentials?", "mikro kredensial", "kredensial mikro", "mc kolej komuniti");
   var FEES = W("yuran", "bayaran", "fee", "fees", "tuition", "kos pengajian", "kos belajar", "berapa kos", "cost", "harga");
   var SCHOLAR = W("biasiswa", "pinjaman", "ptptn", "scholarships?", "loans?", "tajaan", "bantuan kewangan",
     "financial aid", "sponsorship");
@@ -204,6 +205,7 @@
   Engine.prototype.classify = function (t) {
     if (GREET.test(t) && t.split(" ").length <= 5) return "greeting";
     if (ADMIN.test(t)) return "human_admin";
+    if (MICROC.test(t) && this.d.microc) return "microc";
     if (SCHOLAR.test(t)) return "scholarship";
     if (STATS.test(t) && STATS_NOUN.test(t) && !/\b(syarat|layak|eligible|qualify)\b/.test(t)) return "stats";
     if (INDUSTRY.test(t) && !/\b(peraturan|garis panduan|guideline|rules?)\b/.test(t)) return "industry";
@@ -508,6 +510,32 @@
         reason: L(lang, "Cari rakan dan institusi yang sepadan.", "Find matching partners and institutions.") } };
   };
 
+  // Micro-C questions: answered from the portal FAQ copied into data.microc by tools/microc_extract.mjs.
+  H.microc = function (t, lang) {
+    // topic words say nothing about which FAQ fits; English words map to the BM words the FAQ uses
+    var TOPIC = /^(micro|mikro|credentials?|kredensial|microcredentials?)$/, EN = { apply: "mohon", application: "mohon",
+      fee: "yuran", fees: "yuran", cost: "yuran", eligible: "layak", qualify: "layak", recognised: "pengiktirafan",
+      recognized: "pengiktirafan", accredited: "pengiktirafan", certificate: "pensijilan", after: "selepas", class: "kelas",
+      classes: "kelas", benefits: "kelebihan", programmes: "program", courses: "program", why: "kenapa", how: "bagaimanakah",
+      who: "siapakah", join: "layak" };
+    var words = function (s) { return fold(s).split(/[^a-z0-9]+/).map(function (w) { return EN[w] || w; })
+      .filter(function (w) { return w.length > 3 && !STOPISH.has(w) && !TOPIC.test(w); }); };
+    var same = function (a, b) { return a === b || (a.length >= 4 && b.length >= 4 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0)); };
+    var mc = this.d.microc, asked = words(t), best = mc.faq[0], bestN = 0;
+    mc.faq.forEach(function (f) {
+      var n = words(f.q).filter(function (w) { return asked.some(function (a) { return same(a, w); }); }).length;
+      if (n > bestN) { best = f; bestN = n; }
+    });
+    var count = mc.courses.length;
+    return { answer: L(lang,
+      best.a + "\nKolej Komuniti menawarkan " + count + " kursus Micro-C, RM" + mc.fee + " setiap pakej. Guna Kursus Pendek untuk cari kursus yang sesuai dengan minat dan negeri anda.",
+      "From the Micro-C FAQ (" + best.q + "):\n" + best.a + "\n" + BM_NOTE + "\nCommunity colleges offer " + count + " Micro-C courses at RM" + mc.fee +
+        " per package. Use Kursus Pendek to find one that fits your interest and state."),
+      sources: [src("Soalan Lazim Micro-C", mc.source, "laman"), src("Senarai kursus Micro-C", mc.portal + "courses.asp", "laman")],
+      handoff: { feature: "kursus-pendek", url: this.page("kursus-pendek"),
+        reason: L(lang, "Cari kursus Micro-C ikut minat, bajet dan negeri.", "Find a Micro-C course by interest, budget and state.") } };
+  };
+
   H.general = function (t, lang) {
     var hits = this.s ? dedupe(this.s.search(searchQuery(t), { k: 12 })) : [];
     return this.quoted(t, lang, hits, 0.4) || this.weak(lang, hits);
@@ -518,6 +546,7 @@
           eligibility: ["Kolej komuniti dekat Kuantan", "Berapa yuran diploma?"],
           near: ["Politeknik di Johor", "Bila pendaftaran Sesi II 2026/2027?"],
           rules: ["Peraturan pakaian pelajar", "Chat dengan admin"],
+          microc: ["Siapa layak mohon Micro-C?", "Bagaimana cara memohon Micro-C?"],
           news: ["Bila pendaftaran Sesi II 2026/2027?", "Hubungi JPPKK"],
           "default": ["Bila pendaftaran Sesi II 2026/2027?", "Boleh saya masuk Diploma Kejuruteraan Awam dengan SPM saya?",
                       "Kolej komuniti dekat Kuantan", "Pelajar boleh merokok di kampus?", "Berita terkini"] },
@@ -525,6 +554,7 @@
           eligibility: ["Community college near Kuantan", "How much is the diploma fee?"],
           near: ["Polytechnic in Johor", "When is Sesi II 2026/2027 registration?"],
           rules: ["Student dress code", "Chat dengan admin"],
+          microc: ["Who can apply for Micro-C?", "How do I apply for Micro-C?"],
           news: ["When is Sesi II 2026/2027 registration?", "Contact JPPKK"],
           "default": ["When is Sesi II 2026/2027 registration?", "Can I enter Diploma Kejuruteraan Awam with my SPM?",
                       "Community college near Kuantan", "Can students smoke on campus?", "Latest news"] }

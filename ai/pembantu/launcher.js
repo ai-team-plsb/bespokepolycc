@@ -25,7 +25,7 @@
           note: "Prototaip: jawapan dibina daripada kandungan rasmi POLYCC dengan peraturan tempatan, tanpa perkhidmatan AI luar. Sila semak sumber.",
           error: "Maaf, data pembantu tidak dapat dimuatkan. Sila cuba sekali lagi.", page: "m/s",
           weak: "Padanan lemah", launcher: "Ada soalan?", close: "Tutup pembantu maya", openLabel: "Buka pembantu maya",
-          feature: { "cari-program": "Cari Program", "tanya-dokumen": "Tanya Dokumen", "statistik": "Statistik POLYCC", "rakan-industri": "Rakan Industri", admin: "Chat dengan admin" },
+          feature: { "cari-program": "Cari Program", "tanya-dokumen": "Tanya Dokumen", "statistik": "Statistik POLYCC", "rakan-industri": "Rakan Industri", "kursus-pendek": "Kursus Pendek", admin: "Chat dengan admin" },
           samples: ["Bila pendaftaran Sesi II 2026/2027?", "Boleh saya masuk Diploma Kejuruteraan Awam dengan SPM saya?",
                     "Kolej komuniti dekat Kuantan", "Pelajar boleh merokok di kampus?"] },
     en: { greet: "Hello. I am the POLYCC virtual assistant. What information do you need?",
@@ -35,7 +35,7 @@
           note: "Prototype: answers are built from official POLYCC content with local rules, no external AI service. Please check the sources.",
           error: "Sorry, the assistant data could not load. Please try again.", page: "p.",
           weak: "Weak match", launcher: "Ada soalan?", close: "Close the virtual assistant", openLabel: "Open the virtual assistant",
-          feature: { "cari-program": "Cari Program", "tanya-dokumen": "Tanya Dokumen", "statistik": "Statistik POLYCC", "rakan-industri": "Rakan Industri", admin: "Chat dengan admin" },
+          feature: { "cari-program": "Cari Program", "tanya-dokumen": "Tanya Dokumen", "statistik": "Statistik POLYCC", "rakan-industri": "Rakan Industri", "kursus-pendek": "Kursus Pendek", admin: "Chat dengan admin" },
           samples: ["When is Sesi II 2026/2027 registration?", "Can I enter Diploma Kejuruteraan Awam with my SPM?",
                     "Community college near Kuantan", "Can students smoke on campus?"] }
   };
@@ -253,8 +253,23 @@
     this.bot("<p>" + esc(T[lang].greet) + "</p>");
     this.suggestions(T[lang].samples);
   };
+  // Unanswered questions and admin requests go to the Admin Enquiry Copilot's manual queue (polycc-ai/admin-enquiry/).
+  function queueForAdmin(q, reason) {
+    q = String(q || "").trim();
+    if (!q) return;
+    try {
+      var list = JSON.parse(localStorage.getItem("polycc-admin-queue") || "[]");
+      var same = list.filter(function (x) { return x.q === q; })[0];
+      if (same) { if (reason === "admin") same.reason = "admin"; }
+      else list.push({ id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), q: q, reason: reason, page: location.pathname, at: Date.now() });
+      localStorage.setItem("polycc-admin-queue", JSON.stringify(list.slice(-50)));
+      window.dispatchEvent(new Event("polycc-admin-queue"));
+    } catch (e) { /* private mode */ }
+  }
   Chat.prototype.admin = function () {
     var self = this, t = T[lang];
+    var asked = this.history.filter(function (h) { return h.role === "user"; }).pop();
+    if (asked) queueForAdmin(asked.text, "admin");
     this.system(t.sent);
     this.root.querySelector("[data-notice]").textContent = t.sent;
     var fab = this.root.closest(".pmb-fab");
@@ -320,6 +335,7 @@
       typing.remove();
       self.history.push({ role: "user", text: text }, { role: "bot", text: r.answer });
       self.root.setAttribute("data-last-intent", r.intent);
+      if (r.weak) queueForAdmin(text, "weak");
       self.render(r);
       return r;
     }).catch(function (err) {
