@@ -222,6 +222,6 @@ function login(auto){
   E("sp-lic").addEventListener("input",function(e){var d=e.target.value.replace(/\D/g,"").slice(0,12);e.target.value=d.slice(0,6)+(d.length>6?"-"+d.slice(6,8):"")+(d.length>8?"-"+d.slice(8):"")});
   if(auto)setTimeout(go,500);
 }
-function init(){root=E("sp-root");if(!root)return;login(/[?&]demo=1/.test(location.search))}
+function init(){root=E("sp-root");if(!root)return;var m=location.search.match(/[?&]ic=(\d{12})/);login(/[?&]demo=1/.test(location.search)||!!m);if(m)E("sp-lic").value=fmtIC(m[1])}
 if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
