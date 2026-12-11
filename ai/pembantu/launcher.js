@@ -25,7 +25,7 @@
           note: "Prototaip: jawapan dibina daripada kandungan rasmi POLYCC dengan peraturan tempatan, tanpa perkhidmatan AI luar. Sila semak sumber.",
           error: "Maaf, data pembantu tidak dapat dimuatkan. Sila cuba sekali lagi.", page: "m/s",
           weak: "Padanan lemah", launcher: "Ada soalan?", close: "Tutup pembantu maya", openLabel: "Buka pembantu maya",
-          feature: { "cari-program": "Cari Program", "tanya-dokumen": "Tanya Dokumen", "statistik": "Statistik POLYCC", "latihan-industri": "Latihan Industri", navigator: "Programme Navigator", "kursus-pendek": "Kursus Pendek", admin: "Chat dengan admin" },
+          feature: { "cari-program": "Cari Program", "tanya-dokumen": "Tanya Dokumen", "statistik": "Statistik POLYCC", "latihan-industri": "Latihan Industri", navigator: "Panduan Kemasukan", "kursus-pendek": "Kursus Pendek", admin: "Chat dengan admin" },
           samples: ["Bila pendaftaran Sesi II 2026/2027?", "Boleh saya masuk Diploma Kejuruteraan Awam dengan SPM saya?",
                     "Kolej komuniti dekat Kuantan", "Pelajar boleh merokok di kampus?"] },
     en: { greet: "Hello. I am the POLYCC virtual assistant. What information do you need?",
@@ -35,7 +35,7 @@
           note: "Prototype: answers are built from official POLYCC content with local rules, no external AI service. Please check the sources.",
           error: "Sorry, the assistant data could not load. Please try again.", page: "p.",
           weak: "Weak match", launcher: "Ada soalan?", close: "Close the virtual assistant", openLabel: "Open the virtual assistant",
-          feature: { "cari-program": "Cari Program", "tanya-dokumen": "Tanya Dokumen", "statistik": "Statistik POLYCC", "latihan-industri": "Latihan Industri", navigator: "Programme Navigator", "kursus-pendek": "Kursus Pendek", admin: "Chat dengan admin" },
+          feature: { "cari-program": "Cari Program", "tanya-dokumen": "Tanya Dokumen", "statistik": "Statistik POLYCC", "latihan-industri": "Latihan Industri", navigator: "Panduan Kemasukan", "kursus-pendek": "Kursus Pendek", admin: "Chat dengan admin" },
           samples: ["When is Sesi II 2026/2027 registration?", "Can I enter Diploma Kejuruteraan Awam with my SPM?",
                     "Community college near Kuantan", "Can students smoke on campus?"] }
   };

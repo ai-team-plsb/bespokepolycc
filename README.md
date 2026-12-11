@@ -22,7 +22,7 @@ The site is plain HTML, CSS, JS and JSON: no server, no API keys and no AI servi
 | Site copy (home) | `v2/` | — |
 | POLYCC AI hub | `polycc-ai/` | — |
 | Pembantu Maya 2.0 (chat; also the "Ada soalan?" button on every page) | `polycc-ai/pembantu/` | `?demo=1` |
-| AI Admissions & Programme Navigator (Cari Program + Banding Program + steps, documents, escalation; old `cari-program/` and `banding-program/` redirect here) | `polycc-ai/navigator/` | `?tab=cari|banding|mohon|rujuk`, `?demo=1` |
+| Panduan AI Kemasukan & Program (Cari Program + Banding Program + steps, documents; old `cari-program/` and `banding-program/` redirect here) | `polycc-ai/navigator/` | `?tab=cari|banding|mohon`, `?demo=1` |
 | Tanya Dokumen (guideline Q&A) | `polycc-ai/tanya-dokumen/` | `?demo=1` |
 | Statistik POLYCC (stats in plain words) | `polycc-ai/statistik/` | `?demo=1` |
 | Latihan Industri (student placement finder) | `polycc-ai/latihan-industri/` | `?demo=1` |
