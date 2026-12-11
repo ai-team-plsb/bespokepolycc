@@ -309,7 +309,7 @@
       "Fees: not yet published by JPPKK. The POLYCC site gives no fee amount for any programme. See the programme page" +
         (p ? " for " + p.name : "") + " for other details, and ask your chosen polytechnic or community college for the actual fee."),
       sources: [p ? src(p.name, p.url, "program") : src("Program Yang Ditawarkan", SITE + "program-yang-ditawarkan/", "laman")] };
-    if (p) out.handoff = { feature: "cari-program", url: this.page("cari-program", p.name),
+    if (p) out.handoff = { feature: "navigator", url: this.page("navigator", p.name),
       reason: L(lang, "Lihat program ini dan tempat ia ditawarkan.", "See this programme and where it is offered.") };
     return out;
   };
@@ -373,7 +373,7 @@
         "Polytechnic and community college Certificate and Diploma programmes accept SPM leavers, holders of a Polytechnic / Community College certificate, SKM Level 2 and 3, SVM and some other certificates. Requirements differ by programme. Use Cari Program to check which programmes match your SPM results."),
         sources: [src("Permohonan Baharu Ke Program Diploma Dan Sijil (Portal Ambilan)", PORTAL, "ambilan"),
                   src("Program Yang Ditawarkan", SITE + "program-yang-ditawarkan/", "laman")],
-        handoff: { feature: "cari-program", url: this.page("cari-program", raw),
+        handoff: { feature: "navigator", url: this.page("navigator", raw),
           reason: L(lang, "Masukkan keputusan SPM anda untuk melihat program yang layak.", "Enter your SPM results to see the programmes you qualify for.") } };
     }
     var body = p.spm
@@ -385,7 +385,7 @@
       "Offered at " + p.offered + " institutions. Check whether your results qualify in Cari Program.");
     if (lang === "en" && p.spm) body += "\n" + BM_NOTE;
     return { answer: body, sources: [src(p.name, p.url, "program"), src("Portal Ambilan MyPOLYCC", PORTAL, "ambilan")],
-      handoff: { feature: "cari-program", url: this.page("cari-program", p.name),
+      handoff: { feature: "navigator", url: this.page("navigator", p.name),
         reason: L(lang, "Semak kelayakan anda dengan keputusan SPM sebenar.", "Check your eligibility with your actual SPM results.") } };
   };
 
@@ -503,12 +503,12 @@
 
   H.industry = function (t, lang, raw) {
     return { answer: L(lang,
-      "Untuk kerjasama industri (latihan pelajar / WBL, upskill pekerja, R&D di CoT, rekrut graduan), Rakan Industri POLYCC mencadangkan politeknik dan kolej komuniti yang sesuai mengikut sektor dan negeri, dengan bukti kerjasama lepas dan draf emel.",
-      "For industry collaboration (student training / WBL, staff upskilling, R&D at a CoT, graduate hiring), Rakan Industri POLYCC suggests suitable polytechnics and community colleges by sector and state, with past collaboration evidence and a draft email."),
+      "Untuk latihan industri, Latihan Industri POLYCC mencadangkan syarikat yang sesuai ikut bidang dan negeri, dengan anggaran elaun dan draf emel permohonan. Syarikat yang mahu bekerjasama boleh hubungi unit Industry Education Collaboration (IEC).",
+      "For industrial training, Latihan Industri POLYCC suggests matching companies by field and state, with estimated allowance and a draft application email. Companies that want to collaborate can contact the Industry Education Collaboration (IEC) unit."),
       sources: [src("Industry Education Collaboration (IEC)", SITE + "industry-education-collaboration-iec/", "laman"),
                 src("Centre of Technology (CoT)", SITE + "centre-of-technology-cot/", "laman")],
-      handoff: { feature: "rakan-industri", url: this.page("rakan-industri", raw),
-        reason: L(lang, "Cari rakan dan institusi yang sepadan.", "Find matching partners and institutions.") } };
+      handoff: { feature: "latihan-industri", url: this.page("latihan-industri"),
+        reason: L(lang, "Cari syarikat untuk latihan industri.", "Find companies for industrial training.") } };
   };
 
   // Micro-C questions: answered from the portal FAQ copied into data.microc by tools/microc_extract.mjs.

@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="profile" href="https://gmpg.org/xfn/11">
-    <title>POLYCC AI - Rakan Industri POLYCC | POLYCC</title>
+    <title>POLYCC AI - Admissions & Programme Navigator | POLYCC</title>
 <meta name='robots' content='max-image-preview:large' />
 <link rel='dns-prefetch' href='//fonts.googleapis.com' />
 <link rel="alternate" type="application/rss+xml" title="Welcome to POLYCC &raquo; Feed" href="../../v2/feed/" />
@@ -717,68 +717,130 @@ html:root{
 				</div>
 		    <!-- header end -->
 
-    		<main class="kai-main polycc-ai-main"><!-- Rakan Industri POLYCC (POLYCC AI): industry partner and capability finder. Static only: rules run in
-     /ai/industri/engine.js over /ai/industri/data/*.json (built by tools/ind_build.py from the news posts). -->
-<link rel="stylesheet" href="../../ai/industri/industri.css">
-<section class="ri" id="ri" lang="ms">
-  <div class="ri-top">
+    		<main class="kai-main polycc-ai-main"><!-- AI Admissions and Programme Navigator (POLYCC AI): Cari Program (/ai/programmes/) + Banding Program (/ai/px/) + application steps, document checklist and escalation (/ai/navigator/). ?tab=cari|banding|mohon|rujuk -->
+<link rel="stylesheet" href="../../ai/navigator/nav.css">
+<div class="nv-wrap" lang="ms">
+  <span class="nv-badge">Prototaip · data contoh untuk demo</span>
+  <h1>🧭 AI Admissions &amp; Programme Navigator</h1>
+  <p class="nv-lead">Satu tempat untuk pemohon: cari program, semak syarat kemasukan, banding kampus, ikut langkah memohon dan senarai dokumen. Kes kelayakan yang kurang jelas dirujuk kepada pegawai.</p>
+  <div class="nv-kpis" aria-label="Petunjuk prestasi (contoh)">
+    <div class="nv-kpi"><div class="t"><span>✅</span>Borang lengkap</div><b>87%</b><small>▲ dari 64%</small></div>
+    <div class="nv-kpi"><div class="t"><span>⏱️</span>Masa jawab pertanyaan</div><b>&lt; 5 saat</b><small>▼ dari 2 hari</small></div>
+    <div class="nv-kpi"><div class="t"><span>🎓</span>Mohon → daftar</div><b>71%</b><small>▲ dari 58%</small></div>
+    <div class="nv-kpi"><div class="t"><span>📨</span>Kes dirujuk pegawai</div><b>6%</b><small>kes kabur sahaja</small></div>
+  </div>
+  <p class="nv-kpinote">Angka contoh untuk demo. Ini petunjuk yang akan dijejak semasa POC.</p>
+  <div class="nv-tabs" id="nv-tabs" role="tablist" aria-label="Navigator">
+    <button type="button" class="nv-tab" role="tab" id="nv-t-cari" aria-controls="nv-p-cari" aria-selected="true" data-tab="cari"><span aria-hidden="true">🎯</span>Cari &amp; Kelayakan</button>
+    <button type="button" class="nv-tab" role="tab" id="nv-t-banding" aria-controls="nv-p-banding" aria-selected="false" tabindex="-1" data-tab="banding"><span aria-hidden="true">⚖️</span>Banding Program</button>
+    <button type="button" class="nv-tab" role="tab" id="nv-t-mohon" aria-controls="nv-p-mohon" aria-selected="false" tabindex="-1" data-tab="mohon"><span aria-hidden="true">📝</span>Cara Mohon &amp; Dokumen</button>
+    <button type="button" class="nv-tab" role="tab" id="nv-t-rujuk" aria-controls="nv-p-rujuk" aria-selected="false" tabindex="-1" data-tab="rujuk"><span aria-hidden="true">📨</span>Rujuk Pegawai</button>
+  </div>
+  <p class="nv-hint" id="nv-hint"></p>
+</div>
+<div class="nv-panel" id="nv-p-cari" role="tabpanel" aria-labelledby="nv-t-cari">
+<link rel="stylesheet" href="../../ai/programmes/programmes.css">
+<section class="cp" id="cp" lang="ms">
+  <div class="cp-top">
     <div>
-      <span class="ri-badge" data-i="proto">Prototaip · data diekstrak automatik daripada berita POLYCC</span>
-      <h1 data-i="title">Rakan Industri POLYCC</h1>
-      <p class="ri-lead" data-i="lead">Syarikat anda mahu melatih pelajar, menaik taraf pekerja, membuat R&amp;D atau merekrut graduan? Pilih sektor, negeri dan keperluan anda. Kami cadangkan politeknik dan kolej komuniti yang sesuai, berserta bukti kerjasama sedia ada dan draf e-mel pertanyaan.</p>
+      <span class="cp-badge" data-i="proto">Prototaip · data contoh daripada portal ambilan</span>
+      <h1 data-i="title">Cari Program</h1>
+      <p class="cp-lead" data-i="lead">Taip keputusan SPM anda seperti biasa. Kami tunjukkan program yang anda layak, apa yang kurang, di mana ia ditawarkan dan apa yang dibuka sekarang. Tiada nombor kad pengenalan diperlukan.</p>
     </div>
-    <div class="ri-actions">
-      <div class="ri-lang" role="group" aria-label="Bahasa / Language">
+    <div class="cp-actions">
+      <div class="cp-lang" role="group" aria-label="Bahasa / Language">
         <button type="button" data-lang="ms" aria-pressed="true">BM</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
-      <button type="button" class="ri-btn acc" id="ri-demo" data-i="demo">▶ Main demo</button>
+      <button type="button" class="cp-btn acc" id="cp-demo" data-i="demo">▶ Main demo</button>
     </div>
   </div>
-  <div class="ri-samples" id="ri-samples"><span data-i="samples">Contoh:</span></div>
-  <p class="ri-note" id="ri-note" data-i="note">Nota: senarai rakan diekstrak secara automatik (peraturan, tanpa AI) daripada berita di news.mypolycc.edu.my dan jadual IOC/CoT dalam Buku Informasi POLYCC 2025. Ia mungkin tidak lengkap atau tersalah baca nama. Sahkan dengan institusi sebelum bertindak.</p>
+  <div class="cp-samples" id="cp-samples"><span data-i="samples">Contoh:</span></div>
+  <p class="cp-guide" id="cp-guide"></p>
 
-  <div class="ri-stats" id="ri-stats" aria-live="polite"></div>
-
-  <div class="ri-grid">
+  <div class="cp-grid">
     <div>
-      <div class="ri-panel" id="ri-match">
-        <h2><span class="ri-step">1</span><span data-i="s1">Saya syarikat</span></h2>
-        <div class="ri-fields">
-          <div><label for="ri-sector" data-i="sector">Sektor</label><select id="ri-sector"></select></div>
-          <div><label for="ri-state" data-i="state">Negeri syarikat</label><select id="ri-state"></select></div>
-          <div><label for="ri-need" data-i="need">Keperluan</label><select id="ri-need"></select></div>
+      <div class="cp-panel" id="cp-s1">
+        <h2><span class="cp-step">1</span><span data-i="s1">Keputusan anda</span></h2>
+        <div class="cp-tabs" role="tablist">
+          <button type="button" role="tab" id="cp-tab-paste" aria-selected="true" aria-controls="cp-paste" data-i="tabPaste">Tampal / taip</button>
+          <button type="button" role="tab" id="cp-tab-pick" aria-selected="false" aria-controls="cp-pick" data-i="tabPick">Pilih subjek</button>
         </div>
-        <button type="button" class="ri-btn ri-go" id="ri-go" data-i="go">Cari institusi yang sesuai</button>
-        <div id="ri-results" aria-live="polite"></div>
+        <div id="cp-paste" role="tabpanel" aria-labelledby="cp-tab-paste">
+          <label class="cp-sr" for="cp-text">Keputusan SPM</label>
+          <textarea id="cp-text" placeholder="BM A, Sejarah C, Math B, Add Math C+, Fizik B, Kimia C, English B, Pendidikan Islam A"></textarea>
+          <div class="cp-row"><button type="button" class="cp-btn ghost" id="cp-read" data-i="read">Baca gred</button>
+            <span class="cp-note" data-i="readNote">Singkatan diterima: BM, BI, Eng, Math, Add Maths, Phy, Chem, Bio, PI, PM, Sej, EST, PA…</span></div>
+        </div>
+        <div id="cp-pick" role="tabpanel" aria-labelledby="cp-tab-pick" hidden>
+          <div class="cp-picker" id="cp-picker"></div>
+          <div class="cp-row"><label for="cp-add" data-i="addOther">Tambah subjek lain:</label>
+            <select id="cp-add" style="max-width:320px"></select></div>
+        </div>
+        <div class="cp-parsed" id="cp-parsed" aria-live="polite"></div>
+        <div class="cp-fields">
+          <div><label for="cp-qual" data-i="qual">Kelayakan</label>
+            <select id="cp-qual">
+              <option value="spm">SPM</option>
+              <option value="svm">SVM (Sijil Vokasional Malaysia)</option>
+              <option value="skm">SKM (Sijil Kemahiran Malaysia)</option>
+              <option value="sijil">Sijil Politeknik / Kolej Komuniti</option>
+              <option value="diploma">Diploma</option>
+            </select></div>
+          <div><label for="cp-gender" data-i="gender">Jantina (pilihan)</label>
+            <select id="cp-gender"><option value="" data-i="none">Tidak dinyatakan</option><option value="L" data-i="male">Lelaki</option><option value="P" data-i="female">Perempuan</option></select></div>
+          <div><label style="display:flex;gap:8px;align-items:center;margin-top:26px;color:inherit">
+            <input type="checkbox" id="cp-oku"> <span data-i="oku">Saya pelajar berkeperluan khas (OKU)</span></label></div>
+        </div>
       </div>
 
-      <div class="ri-panel" id="ri-dir">
-        <h2><span class="ri-step">2</span><span data-i="s2">Direktori rakan industri</span></h2>
-        <div class="ri-filters">
-          <label class="ri-wide"><span class="ri-sr" data-i="search">Cari</span>
-            <input type="search" id="ri-q" placeholder="Cari syarikat, cth: Micron, hotel, logistik" data-i-ph="qph"></label>
-          <label><span data-i="sector">Sektor</span> <select id="ri-f-sector"></select></label>
-          <label><span data-i="instState">Negeri institusi</span> <select id="ri-f-state"></select></label>
-          <label><span data-i="type">Jenis</span> <select id="ri-f-type"></select></label>
-          <label><span data-i="year">Tahun</span> <select id="ri-f-year"></select></label>
+      <div class="cp-panel" id="cp-s2">
+        <h2><span class="cp-step">2</span><span data-i="s2">Minat dan lokasi</span></h2>
+        <div class="cp-chips" id="cp-interests" role="group" aria-label="Minat"></div>
+        <div class="cp-fields">
+          <div><label for="cp-q" data-i="qLabel">Minat lain (taip)</label><input type="text" id="cp-q" placeholder="cth: robotik, animasi, makanan"></div>
+          <div><label for="cp-state" data-i="state">Negeri</label><select id="cp-state"></select></div>
+          <div><label for="cp-town" data-i="town">Bandar (pilihan)</label><input type="text" id="cp-town" placeholder="cth: Batu Pahat"></div>
         </div>
-        <p class="ri-count" id="ri-dir-count" aria-live="polite"></p>
-        <div id="ri-dir-list"></div>
+        <button type="button" class="cp-btn cp-go" id="cp-go" data-i="go">Semak program saya</button>
+      </div>
+
+      <div class="cp-panel" id="cp-s3" hidden>
+        <h2><span class="cp-step">3</span><span data-i="s3">Program untuk anda</span></h2>
+        <div class="cp-counts" id="cp-counts" aria-live="polite"></div>
+        <p class="cp-note" id="cp-assume"></p>
+        <div class="cp-filters">
+          <label><span data-i="level">Peringkat</span>
+            <select id="cp-level"><option value="" data-i="all">Semua</option><option>Asasi</option><option>Sijil</option><option>Diploma</option><option>Sarjana Muda</option></select></label>
+          <label><input type="checkbox" id="cp-only"> <span data-i="only">Layak sahaja</span></label>
+          <label><input type="checkbox" id="cp-wbl"> <span>WBL</span></label>
+          <label><input type="checkbox" id="cp-jan"> <span data-i="jan">Ambilan Januari</span></label>
+        </div>
+        <div class="cp-mapwrap">
+          <div><div class="cp-map" id="cp-map"></div><p class="cp-mapcap" id="cp-mapcap"></p></div>
+          <ul class="cp-states" id="cp-states" aria-label="Negeri"></ul>
+        </div>
+        <div id="cp-results"></div>
       </div>
     </div>
 
-    <aside class="ri-panel ri-side" aria-labelledby="ri-top-h">
-      <h2 id="ri-top-h" data-i="topInst">Institusi paling aktif berkolaborasi</h2>
-      <ol class="ri-bars" id="ri-bars"></ol>
-      <h3 data-i="topSec">Sektor rakan terbanyak</h3>
-      <ul class="ri-bars ri-secbars" id="ri-secbars"></ul>
-      <p class="ri-small" id="ri-src"></p>
+    <aside class="cp-panel cp-tl" id="cp-tl" aria-labelledby="cp-tl-h">
+      <h2 id="cp-tl-h" data-i="tlTitle">Apa yang dibuka sekarang</h2>
+      <div id="cp-tl-body"><p class="cp-note">…</p></div>
     </aside>
   </div>
 </section>
-<script src="../../ai/industri/engine.js"></script>
-<script src="../../ai/industri/ui.js"></script>
+<script src="../../ai/programmes/engine.js"></script>
+<script src="../../ai/programmes/ui.js"></script>
+</div>
+<div class="nv-panel" id="nv-p-banding" role="tabpanel" aria-labelledby="nv-t-banding" hidden>
+<link rel="stylesheet" href="../../ai/px/px.css">
+<section class="px" id="px-root" data-agent="comparemap" lang="ms"><noscript>Sila hidupkan JavaScript.</noscript></section>
+</div>
+<div class="nv-panel" id="nv-p-mohon" role="tabpanel" aria-labelledby="nv-t-mohon" hidden><div class="nv-own" id="nv-mohon" lang="ms"></div></div>
+<div class="nv-panel" id="nv-p-rujuk" role="tabpanel" aria-labelledby="nv-t-rujuk" hidden><div class="nv-own" id="nv-rujuk" lang="ms"></div></div>
+<script src="../../ai/px/px.js"></script>
+<script src="../../ai/navigator/nav.js"></script>
 </main>
 				<div data-elementor-type="wp-post" data-elementor-id="200" class="elementor elementor-200" data-elementor-post-type="tp-footer">
 				<div class="elementor-element elementor-element-739d97b e-con-full e-flex e-con e-parent" data-id="739d97b" data-element_type="container" data-e-type="container" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">

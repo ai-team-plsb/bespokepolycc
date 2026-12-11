@@ -1,0 +1,50 @@
+.nv-wrap{max-width:1240px;margin:0 auto;padding:36px 18px 0;font-family:Jost,Arial,sans-serif;color:#2c3340}
+.nv-badge{display:inline-block;background:#fff3cd;color:#7a5b00;border-radius:4px;font-size:13px;font-weight:600;padding:2px 10px}
+.nv-wrap h1{color:#303b82;font-size:38px;margin:6px 0 4px;line-height:1.15}
+.nv-lead{color:#5b6472;font-size:17px;margin:0 0 16px;max-width:820px}
+.nv-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:0 0 20px}
+.nv-kpi{background:#fff;border:1px solid #e4e7ef;border-radius:10px;padding:14px 16px;box-shadow:0 6px 18px #2820500a}
+.nv-kpi .t{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:#5b6472}
+.nv-kpi .t span{font-size:20px}
+.nv-kpi b{display:block;font-size:26px;color:#303b82;margin-top:4px}
+.nv-kpi small{color:#12a150;font-weight:600}
+.nv-kpinote{font-size:13px;color:#8a90a6;margin:-12px 0 18px}
+.nv-tabs{display:inline-flex;flex-wrap:wrap;gap:6px;padding:6px;background:#eef0f7;border-radius:999px}
+.nv-tab{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;background:transparent;color:#303b82;font:600 16px/1.2 Jost,Arial,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.nv-tab:hover{background:#fff}
+.nv-tab[aria-selected=true]{background:#303b82;color:#fff;box-shadow:0 4px 12px rgba(48,59,130,.25)}
+.nv-tab:focus-visible{outline:3px solid #f7b500;outline-offset:2px}
+.nv-hint{margin:10px 0 0;font-size:15px;color:#5b6472}
+.nv-panel[hidden]{display:none}
+.nv-own{max-width:1240px;margin:0 auto;padding:20px 18px 70px;font-family:Jost,Arial,sans-serif;color:#2c3340}
+.nv-card{background:#fff;border:1px solid #e4e7ef;border-radius:10px;padding:20px 22px;box-shadow:0 8px 24px #2820500b;margin-bottom:16px}
+.nv-card h3{margin:0 0 12px;color:#303b82;font-size:20px}
+.nv-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.nv-2col{grid-template-columns:1fr}.nv-wrap h1{font-size:28px}}
+.nv-l{display:block;font-weight:700;color:#303b82;margin:10px 0 8px}
+.nv-chips{display:flex;flex-wrap:wrap;gap:8px}
+.nv-chip{font:inherit;font-size:14px;font-weight:600;border:1.5px solid #c9cfe3;background:#fff;color:#303b82;border-radius:999px;padding:8px 14px;cursor:pointer}
+.nv-chip.on{background:#303b82;border-color:#303b82;color:#fff}
+.nv-steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.nv-steps li{display:flex;gap:12px}
+.nv-ico{flex:none;width:40px;height:40px;border-radius:10px;background:#eef1fb;display:grid;place-items:center;font-size:20px}
+.nv-steps p{margin:2px 0 0;font-size:14px;color:#5b6472}
+.nv-steps a{font-weight:700;color:#303b82}
+.nv-prog{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-size:14px;font-weight:600;color:#303b82}
+.nv-bar{flex:1;height:10px;background:#eef1fb;border-radius:999px;overflow:hidden}
+.nv-bar i{display:block;height:100%;background:linear-gradient(90deg,#303b82,#f7b500);transition:width .4s}
+.nv-docs{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.nv-docs label{display:flex;gap:10px;align-items:center;background:#f6f7fc;border-radius:8px;padding:9px 12px;font-size:15px;cursor:pointer}
+.nv-docs input{width:18px;height:18px;accent-color:#303b82}
+.nv-docs small{background:#e4e7ef;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;color:#5b6472}
+.nv-mut{color:#6b7190;font-size:14px;margin:6px 0}
+.nv-ok{color:#0d7a3c;font-weight:700}
+.nv-btn{display:inline-block;margin-top:10px;border:0;border-radius:6px;padding:11px 18px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;background:#f7b500;color:#1d1d1d;text-decoration:none}
+.nv-btn:hover{background:#e2a600}
+.nv-own textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:1.5px solid #c9cfe3;border-radius:8px;padding:10px 12px}
+.nv-ai{background:#f6f7fc;border-left:4px solid #f7b500;border-radius:8px;padding:10px 14px;margin-top:12px}
+.nv-ai p{margin:4px 0}
+.nv-tix{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nv-tix li{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#f6f7fc;border-radius:8px;padding:10px 12px;font-size:14px}
+.nv-tix small{color:#6b7190}
+.nv-pill{background:#fff4d6;color:#8a5d00;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
