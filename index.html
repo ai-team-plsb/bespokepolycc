@@ -16,9 +16,9 @@ var C=[
 {id:'elektrik',ic:'\u26A1',bg:'linear-gradient(135deg,#ffe9a8,#ffc94d)',tag:'Sijil Teknologi Elektrik (SKE)',t:'Pendawaian: Pasang Plag 3-Pin',d:'Potong, kupas, sambung wayar api, neutral dan bumi, pilih fius, semak dengan multimeter. Salah sambung, ada percikan dan amaran.',mins:'10 min',
  subs:[{id:'suis',t:'Litar lampu satu suis (Fasa Tunggal)'},{id:'penjana',t:'Penjana dan sambungan bekalan (Mesin Elektrik)'},{id:'solar',t:'Sistem Solar PV'}]},
 {id:'aircond',ic:'\u2744\uFE0F',bg:'linear-gradient(135deg,#c8ecff,#7cc7f0)',tag:'Sijil Penyejukan & Penyamanan Udara',t:'Semak dan Tambah Gas Aircond',d:'Sambung tolok manifold, baca tekanan, cari punca, tambah gas hingga jarum masuk zon hijau.',mins:'12 min',
- subs:[{id:'filter',t:'Servis unit dalaman (penapis, kipas)'},{id:'unit',t:'Kenal pasti jenis unit aircond'}]},
-{id:'automotif',ic:'\uD83D\uDE97',bg:'linear-gradient(135deg,#ffd0c2,#f59a7c)',tag:'Sijil Servis Kenderaan Ringan (SKR)',t:'Tukar Minyak Enjin & Penapis',d:'Angkat kereta dengan jek dan jack stand, buang minyak, tukar penapis, ketatkan ikut torque, isi paras minyak, uruskan minyak terpakai.',mins:'14 min',
- subs:[{id:'busi',t:'Tukar palam pencucuh (sistem elektrik enjin)'},{id:'bateri',t:'Jump-start dan semak bateri'},{id:'tayar',t:'Selenggara roda (tukar tayar)'},{id:'enjin',t:'Rombak rawat enjin (kren dan bahagian enjin)'},{id:'dashboard',t:'Pemeriksaan sistem kenderaan'}]}];
+ subs:[{id:'filter',t:'Servis unit dalaman (penapis, kipas)'},{id:'unit',t:'Pilih dan pasang unit luar'}]},
+{id:'automotif',ic:'\uD83D\uDE97',bg:'linear-gradient(135deg,#ffd0c2,#f59a7c)',tag:'Sijil Servis Kenderaan Ringan (SKR)',t:'Tukar Minyak Enjin & Penapis',d:'Pandu ke lif dua tiang, tolak lengan ke titik angkat, angkat dan kunci lif, buang minyak dari bawah, tukar penapis, isi dari bonet, uruskan minyak terpakai.',mins:'14 min',
+ subs:[{id:'busi',t:'Tukar palam pencucuh (sistem elektrik enjin)'},{id:'bateri',t:'Jump-start dan semak bateri'},{id:'tayar',t:'Selenggara roda (tukar tayar)'},{id:'enjin',t:'Rombak rawat enjin (kren dan bahagian enjin)'},{id:'dashboard',t:'Pemeriksaan papan pemuka dan pandu uji'}]}];
 function st(id){var s={};try{s=JSON.parse(localStorage.getItem('polycc.'+id)||'{}')}catch(e){}return s}
 var el=document.getElementById('cards'),done=0,best=0,total=0;
 C.forEach(function(c){var s=st(c.id);total+=1+c.subs.length;

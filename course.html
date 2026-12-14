@@ -21,12 +21,12 @@
 <script src="js/models.js"></script>
 <script src="js/lab.js"></script>
 <script>
-var main=['elektrik','aircond','automotif'],mini=['busi','bateri','tayar','enjin','dashboard','suis','penjana','solar','filter','unit'];
+var main=['elektrik','aircond'],mini=['automotif','busi','bateri','tayar','enjin','dashboard','suis','penjana','solar','filter','unit'];
 var c=new URLSearchParams(location.search).get('c');
 if(main.indexOf(c)<0&&mini.indexOf(c)<0)c='elektrik';
 function load(src,cb){var s=document.createElement('script');s.src=src;if(cb)s.onload=cb;document.body.appendChild(s);}
 function bot(){if(/[?&]bot/.test(location.search))load('js/bot.js');}
 if(main.indexOf(c)>=0){load('js/'+c+'.js',bot);}
-else{load('js/mini.js',function(){load('js/minilabs.js',function(){new Mini(MINI[c]);bot();});});}
+else{load('js/mini.js',function(){load('js/minilabs.js',function(){load('js/minilabs2.js',function(){new Mini(MINI[c]);bot();});});});}
 </script>
 </body></html>

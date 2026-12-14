@@ -69,8 +69,13 @@
   const toolOpt = { size: 2.8, bottom: true, rotY: 0.6 }, fb = { size: 2.8, bottom: true, rotX: Math.PI / 2, rotY: 0.6 };
   lab.model('wire-cutters', Object.assign({ pos: V(-5.3, 0, 3.4) }, toolOpt)).then(h => h || lab.model('pliers', Object.assign({ pos: V(-5.3, 0, 3.4) }, fb))).then(h => { cutters = h; });
   lab.model('wire-stripper-pliers', Object.assign({ pos: V(-5.8, 0, 1.4) }, toolOpt)).then(h => h || lab.model('pliers', Object.assign({ pos: V(-5.8, 0, 1.4) }, fb))).then(h => { stripper = h; });
-  lab.model('wooden-cable-spool', { size: 3.2, bottom: true, pos: V(9.0, 0, -5.0) }).then(h => { if (h) lab.label('Gelung kabel', V(9.0, 3.9, -5.0), { w: 2.0, h: 0.5 }); });
-  lab.model('fusebox', { size: 4.2, bottom: true, pos: V(-1.5, 0, 6.2) }).then(h => { if (h) lab.label('Kotak fius (MCB)', V(-1.5, 4.8, 6.2), { w: 2.8, h: 0.5 }); });
+  // cable comes off the drum, so the cut happens at the drum
+  lab.model('wooden-cable-spool', { size: 2.6, bottom: true, pos: V(0, 0, -8.6), rotY: Math.PI / 2 }).then(h => { if (h) lab.label('Gelung kabel 3-teras', V(0, 3.2, -8.6), { w: 2.8, h: 0.5 }); });
+  // the wall socket is fed from this fuse box; its MCB must be ON for the final test
+  lab.model('fusebox', { size: 3.4, bottom: true, pos: V(10.4, 0, 2.2), rotY: -Math.PI / 2 }).then(h => { if (h) lab.label('Kotak fius (DB)', V(10.4, 4.2, 2.2), { w: 2.4, h: 0.5 }); });
+  const mcbS = B.MeshBuilder.CreateBox('mcbS', { width: 0.3, height: 0.7, depth: 0.5 }, sc); mcbS.position.set(9.7, 2.0, 2.2); mcbS.material = lab.mat('#d63b3b'); lab.pk(mcbS, 'mcbS');
+  lab.label('MCB soket', V(9.5, 2.9, 2.2), { w: 1.8, h: 0.45 });
+  const feed = lab.makeCable('feed', 0.07, V(9.6, 1.0, 2.0), V(7.4, 1.0, -0.6), -0.6, lab.mat('#2b2f36')); feed.mesh.isPickable = false; feed.mesh.metadata = null;
 
   const move = (n, to, ms, done) => { if (!n) return done && done(); const from = n.position.clone(); lab.anim(ms, t => n.position.copyFrom(B.Vector3.Lerp(from, to, t)), done); };
   const snip = (tool, at, then) => {
@@ -95,7 +100,7 @@
     { short: 'Mula', type: 'info', title: 'Pengenalan', q: 'Anda akan pasang plag 3-pin (BS 1363) pada pemanas 1000W 240V. Ikut urutan kerja sebenar. Langkah salah ada akibatnya, macam di bengkel.' },
     { short: 'Potong', type: 'choice', title: 'Potong kabel', q: 'Pilih alat untuk memotong kabel ikut panjang yang diperlukan.', hint: 'Alat tukang elektrik untuk wayar kuprum.',
       focus: { target: V(-1.5, 0.5, -3), radius: 12, beta: 0.85 },
-      onOk: () => snip(cutters, V(0, 1.5, -4.4)),
+      onOk: () => snip(cutters, V(0, 1.4, -7.0)),
       options: [
         { label: '\u2702\uFE0F Pemotong wayar (side cutter)', ok: true, msg: 'Betul. Potongan bersih dan selamat untuk kabel kuprum.' },
         { label: '\uD83D\uDCCE Gunting kertas', msg: 'Gunting kertas tak sesuai. Mata rosak dan hujung kabel renyuk, sambungan tak kemas.' },
@@ -153,6 +158,10 @@
         { label: 'Mod kesinambungan (bunyi bip)', ok: true, msg: 'Betul. Bunyi bip bermakna litar bersambung. Tiada litar pintas antara api dan neutral.' },
         { label: 'Mod voltan AC 750V', msg: 'Plag belum berkuasa. Tiada voltan untuk diukur. Mod ini untuk bekalan hidup sahaja.' },
         { label: 'Mod arus (A)', msg: 'Mod arus mesti dipasang secara siri dan tidak sesuai di sini. Fius multimeter boleh putus.' }] },
+    { short: 'MCB', type: 'pick', title: 'Hidupkan bekalan soket', q: 'Soket dinding dibekalkan dari kotak fius. Klik MCB soket untuk menghidupkannya.', hint: 'Suis merah pada kotak fius di kanan.',
+      focus: { target: V(8.6, 1.6, 1), radius: 11, beta: 1.0 },
+      targets: { mcbS: { msg: 'MCB ON. Soket kini berkuasa.' } }, wrong: { socket: 'Hidupkan MCB dahulu.' },
+      onOk: () => { mcbS.material = lab.mat('#22b86a'); mcbS.position.y = 2.2; } },
     { short: 'Uji', type: 'pick', title: 'Uji pemanas', q: 'Tolak plag ke dalam soket dinding. Klik soket.', hint: 'Soket putih di sebelah kanan.',
       focus: { target: V(3.6, 1, 0.8), radius: 15, beta: 0.95 },
       targets: { socket: { msg: 'Lulus. Lampu menyala. Semua sambungan betul dan selamat.' } },

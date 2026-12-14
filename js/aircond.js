@@ -65,7 +65,17 @@
   const dmat = new B.StandardMaterial('dmat', sc); dmat.emissiveTexture = dtx; dmat.disableLighting = true; dmat.backFaceCulling = false; disp.material = dmat;
 
   lab.model('outdoor-ac-condenser', { size: 4.4, bottom: true, pos: V(3.4, 0, 1.2) }).then(h => { if (!h) return; outdoor.setEnabled(false); guard.setEnabled(false); fan.setEnabled(false); outdoorModel = h; h.__y = h.position.y; });
-  lab.model('remote', { size: 1.1, bottom: true, pos: V(6.0, 0, -1.8), rotY: -0.5 });
+  // remote: used at the end to set cooling mode
+  lab.model('remote', { size: 1.1, bottom: true, pos: V(-6.0, 0, -1.6), rotY: -0.5 });
+  const remotePick = B.MeshBuilder.CreateBox('remotePick', { width: 1.2, height: 0.5, depth: 1.2 }, sc); remotePick.position.set(-6.0, 0.25, -1.6); remotePick.visibility = 0.001; lab.pk(remotePick, 'remote');
+  lab.label('Remote', V(-6.0, 1.0, -1.6), { w: 1.4, h: 0.45 });
+  // refrigerant cylinder on the yellow charging hose: gas comes from here when charging
+  const tank = B.MeshBuilder.CreateCylinder('tank', { diameter: 1.1, height: 2.0 }, sc); tank.position.set(-6.6, 1.0, 0.6); tank.material = lab.mat('#e58fb0', { spec: 0.4 }); tank.isPickable = false;
+  const tankTop = B.MeshBuilder.CreateCylinder('tankTop', { diameter: 0.5, height: 0.4 }, sc); tankTop.position.set(-6.6, 2.2, 0.6); tankTop.material = lab.mat('#8d99aa'); tankTop.isPickable = false;
+  lab.label('Tong gas R410A', V(-6.6, 3.0, 0.6), { w: 2.4, h: 0.5 });
+  const yh = lab.makeCable('hose_yellow', 0.1, V(-3.0, 0.4, 0.9), V(-6.6, 2.4, 0.6), -0.8, lab.mat('#f2c14e')); yh.mesh.isPickable = false; yh.mesh.metadata = null;
+  const gasMat = lab.mat('#000', { em: '#ff9ac0' }); let gasOn = false;
+  for (let k = 0; k < 5; k++) { const d = B.MeshBuilder.CreateSphere('flow', { diameter: 0.16 }, sc); d.material = gasMat; d.isPickable = false; d.setEnabled(false); let t = k / 5; const pts = lab.cpath(V(-6.6, 2.4, 0.6), V(-3.0, 0.4, 0.9), -0.8); lab.tickers.push(dt => { d.setEnabled(gasOn); if (!gasOn) return; t = (t + dt * 0.5) % 1; d.position.copyFrom(pts[Math.floor(t * (pts.length - 1))]); }); }
   const mistMat = lab.mat('#dff3ff', { alpha: 0.35, em: '#bfe6ff' });
   const puff = (p, s = 0.25, dy = 0.9, dx = 0.3) => {
     const m = B.MeshBuilder.CreateSphere('mist', { diameter: s }, sc); m.material = mistMat; m.position.copyFrom(p); m.isPickable = false; let life = 1.1;
@@ -116,8 +126,10 @@
       max: 190, lo: 110, hi: 130, start: 45, rate: 16, unit: 'psi', openLabel: '\uD83D\uDFE2 Buka injap gas', stopLabel: '\uD83D\uDD34 Tutup injap',
       lowMsg: 'Masih rendah. Buka injap dan sambung isi.', highMsg: 'Terlalu tinggi! Pemampat boleh rosak. Gas dilepas dan anda mesti isi semula.',
       okMsg: 'Tepat. Tekanan dalam julat betul.',
-      onTick: (l, v) => { if (v > 45 && Math.random() < 0.25) puff(V(4.7, 0.8, 0.1), 0.2, 0.7, 0.2); setNeedle(dl, v); setNeedle(dh, READ.highStart + (v - 45) * 0.9); },
+      onTick: (l, v) => { gasOn = v > 45.5; if (v > 45 && Math.random() < 0.25) puff(V(4.7, 0.8, 0.1), 0.2, 0.7, 0.2); setNeedle(dl, v); setNeedle(dh, READ.highStart + (v - 45) * 0.9); },
       onFail: l => { l.burst(V(4.5, 0.7, 0.4), '#bfe9ff', 30); } },
+    { short: 'Remote', focus: { target: V(-4, 2.2, 0), radius: 13, beta: 1.2 }, type: 'pick', title: 'Tetapkan mod sejuk', q: 'Injap tong gas ditutup. Klik remote untuk menetapkan mod sejuk 24\u00B0C.', hint: 'Remote di lantai sebelah kiri.',
+      targets: { remote: { msg: 'Mod sejuk 24\u00B0C ditetapkan.' } }, onOk: l => { gasOn = false; l.burst(V(-6.0, 0.6, -1.6), '#ffffff', 8); } },
     { short: 'Sejuk', focus: { target: V(-2, 3.6, 1.5), radius: 13, beta: 1.3 }, type: 'custom', title: 'Uji penyejukan', q: 'Tunggu suhu bilik turun...',
       run: l => { cooling = true; l.say('Pemampat berjalan. Suhu bilik turun.', 'info'); l.anim(4000, t => { showTemp(30 - 14 * t); }, () => { l.ok('Suhu turun ke 16\u00B0C. Aircond sejuk semula.'); l.advance(1800); }); } }
   ];
