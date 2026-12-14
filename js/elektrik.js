@@ -51,11 +51,16 @@
   sh.position.set(6.85, 1.2, -0.4); sh.material = lab.mat('#2b2f36'); sh.isPickable = false;
   lab.label('Soket dinding', V(7.2, 3.1, -0.4), { w: 2.2, h: 0.5 });
   const stand = B.MeshBuilder.CreateCylinder('stand', { diameter: 0.3, height: 2.0 }, sc);
-  stand.position.set(6.6, 1.0, -4); stand.material = lab.mat('#555e6b'); stand.isPickable = false;
+  stand.position.set(6.6, 1.0, 3.4); stand.material = lab.mat('#555e6b'); stand.isPickable = false;
   const bulb = B.MeshBuilder.CreateSphere('bulb', { diameter: 1.4 }, sc);
-  bulb.position.set(6.6, 2.5, -4); const bm = lab.mat('#e8e2c8'); bulb.material = bm; bulb.isPickable = false;
-  const bl = new B.PointLight('bl', V(6.6, 3, -4), sc); bl.intensity = 0; bl.diffuse = new B.Color3(1, 0.85, 0.4);
-  const wireToPlug = lab.makeCable('mains', 0.06, V(6.85, 1.0, -0.9), V(6.6, 0.3, -3.8), 0.1, lab.mat('#2b2f36')); wireToPlug.mesh.isPickable = false; wireToPlug.mesh.metadata = null;
+  bulb.position.set(6.6, 2.5, 3.4); const bm = lab.mat('#e8e2c8'); bulb.material = bm; bulb.isPickable = false;
+  const bl = new B.PointLight('bl', V(6.6, 3, 3.4), sc); bl.intensity = 0; bl.diffuse = new B.Color3(1, 0.85, 0.4);
+  const wireToPlug = lab.makeCable('mains', 0.06, V(6.85, 1.0, -0.9), V(6.6, 0.3, 3.2), 0.1, lab.mat('#2b2f36')); wireToPlug.mesh.isPickable = false; wireToPlug.mesh.metadata = null;
+
+  let bulbM = null;
+  lab.model('bulb', { size: 1.9, bottom: true, pos: V(6.6, 2.0, 3.4) }).then(h => { if (!h) return; bulb.setEnabled(false); bulbM = h; lab.glow(h, false); });
+  lab.model('multimeter', { size: 2.6, bottom: true, pos: V(-4.2, 0, -4.4), rotY: 0.4 });
+  lab.model('pliers', { size: 2.6, bottom: true, pos: V(-6.5, 0, 2.2), rotX: Math.PI / 2, rotY: 0.6 });
 
   const WRONG = {
     'brown>E': 'Wayar api (coklat) pada terminal bumi. Badan peralatan jadi hidup dan boleh menyebabkan kejutan elektrik maut.',
@@ -116,7 +121,7 @@
       targets: { socket: { msg: 'Lulus. Lampu menyala. Semua sambungan betul dan selamat.' } },
       onOk: l => {
         l.anim(1100, t => { root.position.x = 4.6 * t; }, () => {
-          bm.emissiveColor = new B.Color3(1, 0.9, 0.35); bl.intensity = 1.3; l.burst(V(6.6, 2.5, -4), '#fff3a0', 20);
+          bm.emissiveColor = new B.Color3(1, 0.9, 0.35); bl.intensity = 1.3; if (bulbM) lab.glow(bulbM, true); l.burst(V(6.6, 2.5, 3.4), '#fff3a0', 20);
         });
       }, after: 2000 }
   ];

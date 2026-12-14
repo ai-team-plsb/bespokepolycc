@@ -74,6 +74,44 @@ class Lab {
     return p;
   }
   pk(mesh, id) { mesh.metadata = { id }; return mesh; }
+  // Load an embedded .glb, fit to o.size (longest side), place at o.pos. Resolves to a node, or null on failure.
+  model(name, o = {}) {
+    return new Promise(res => {
+      try {
+        if (!window.GLB || !GLB[name] || !B.SceneLoader) return res(null);
+        const bin = atob(GLB[name]), u = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([u]));
+        B.SceneLoader.ImportMeshAsync('', '', url, this.scene, null, '.glb').then(r => {
+          let mn = V(1e9, 1e9, 1e9), mx = V(-1e9, -1e9, -1e9);
+          r.meshes.forEach(m => {
+            if (m.getTotalVertices && m.getTotalVertices() > 0) {
+              m.computeWorldMatrix(true); const b = m.getBoundingInfo().boundingBox;
+              mn = B.Vector3.Minimize(mn, b.minimumWorld); mx = B.Vector3.Maximize(mx, b.maximumWorld);
+            }
+            m.isPickable = false;
+          });
+          const sz = mx.subtract(mn), k = (o.size || 1) / Math.max(sz.x, sz.y, sz.z), c = mn.add(mx).scale(0.5);
+          const outer = new B.TransformNode('m_' + name, this.scene), inner = new B.TransformNode('mi_' + name, this.scene);
+          inner.parent = outer; r.meshes[0].parent = inner; inner.scaling.setAll(k);
+          inner.position.set(-c.x * k, o.bottom ? -mn.y * k : -c.y * k, -c.z * k);
+          if (o.pos) outer.position.copyFrom(o.pos);
+          if (o.rotY) outer.rotation.y = o.rotY;
+          if (o.rotX) outer.rotation.x = o.rotX;
+          if (o.rotZ) outer.rotation.z = o.rotZ;
+          if (o.parent) outer.parent = o.parent;
+          URL.revokeObjectURL(url); res(outer);
+        }).catch(() => res(null));
+      } catch (e) { res(null); }
+    });
+  }
+  glow(node, on) {
+    node.getChildMeshes().forEach(m => {
+      const mt = m.material; if (!mt) return;
+      if (mt.albedoColor) mt.albedoColor = on ? new B.Color3(1, 1, 1) : new B.Color3(0.55, 0.55, 0.55);
+      if (mt.emissiveColor) mt.emissiveColor = on ? new B.Color3(0.7, 0.6, 0.1) : new B.Color3(0, 0, 0);
+    });
+  }
   anim(ms, fn, done) {
     let t = 0;
     this.tickers.push(dt => {

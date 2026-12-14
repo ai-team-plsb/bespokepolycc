@@ -56,7 +56,8 @@
   lab.label('Hos biru', V(-1.6, 0.9, -1.8), { w: 1.4, h: 0.45 }); lab.label('Hos merah', V(0.2, 0.9, -1.8), { w: 1.6, h: 0.45 });
 
   // indoor unit with display
-  box('indoor', 6, 1.3, 0.9, -3.0, 5.4, 2.6, '#f4f6f9');
+  const indoorBox = box('indoor', 6, 1.3, 0.9, -3.0, 5.4, 2.6, '#f4f6f9');
+  lab.model('ac1', { size: 6, pos: V(-3.0, 5.4, 2.55) }).then(h => { if (h) indoorBox.setEnabled(false); });
   const disp = B.MeshBuilder.CreatePlane('disp', { width: 1.5, height: 0.6 }, sc); disp.position.set(-1.1, 5.4, 2.1); disp.isPickable = false;
   const dtx = new B.DynamicTexture('dtx', { width: 256, height: 100 }, sc, false);
   const showTemp = t => { const g = dtx.getContext(); g.fillStyle = '#0b1a2b'; g.fillRect(0, 0, 256, 100); g.fillStyle = t < 22 ? '#59d1ff' : '#ff9a4a'; g.font = 'bold 64px Arial'; g.textAlign = 'center'; g.fillText(Math.round(t) + '\u00B0C', 128, 72); dtx.update(); };

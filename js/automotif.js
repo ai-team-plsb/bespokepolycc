@@ -9,7 +9,7 @@
   const car = new B.TransformNode('car', sc);
   mk('railA', 9.5, 0.3, 0.3, -0.2, 0.9, -1.7, '#8d99aa', car); mk('railB', 9.5, 0.3, 0.3, -0.2, 0.9, 1.7, '#8d99aa', car);
   mk('shell', 9.5, 1.6, 3.6, -0.2, 1.9, 0, '#3f78c4', car).material = lab.mat('#3f78c4', { alpha: 0.18 });
-  [[-3.4, -1.9], [-3.4, 1.9], [2.6, -1.9], [2.6, 1.9]].forEach(([x, z], k) => { const w = cyl('wheel' + k, 1.7, 0.6, x, 0.85, z, '#22262d', car); w.rotation.x = Math.PI / 2; });
+  [[-3.4, -1.9], [-3.4, 1.9], [2.6, -1.9], [2.6, 1.9]].forEach(([x, z], k) => { const w = cyl('wheel' + k, 1.7, 0.6, x, 0.85, z, '#22262d', car); w.rotation.x = Math.PI / 2; lab.model('tire', { size: 1.8, pos: V(x, 0.85, z), parent: car, rotY: Math.PI / 2 }).then(h => { if (h) w.setEnabled(false); }); });
   mk('block', 3.2, 1.5, 2.0, -1.2, 2.1, 0, '#5b6676', car);
   mk('sump', 3.0, 0.5, 1.8, -1.2, 1.15, 0, '#3b4452', car);
   const plug = cyl('plug', 0.42, 0.3, -1.2, 0.75, 0, '#e5e9ef', car); lab.pk(plug, 'plug'); plug.isPickable = true;
@@ -17,6 +17,10 @@
   lab.label('Plag minyak', V(-1.2, 0.45, -1.2), { w: 1.9, h: 0.5 });
   lab.label('Penapis minyak', V(0.8, 2.6, -1.2), { w: 2.3, h: 0.5 });
   const shellM = car.getChildren().find(m => m.name === 'shell'); shellM.isPickable = false;
+
+  lab.model('carbattery', { size: 1.1, bottom: true, pos: V(1.9, 1.3, 0.8), parent: car });
+  lab.model('toolbox', { size: 1.9, bottom: true, pos: V(-5.2, 0, -2.6), rotY: 0.3 });
+  lab.model('wrench', { size: 1.6, bottom: true, pos: V(-3.4, 0, -3.6), rotY: 0.8 });
 
   // jack + stands
   const jackBase = mk('jackbase', 1.6, 0.35, 1.1, 4.4, 0.18, -2.6, '#c9382f');
