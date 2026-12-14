@@ -24,5 +24,6 @@
 var ok=['elektrik','aircond','automotif'],c=new URLSearchParams(location.search).get('c');
 if(ok.indexOf(c)<0)c='elektrik';
 var s=document.createElement('script');s.src='js/'+c+'.js';document.body.appendChild(s);
+if(/[?&]bot/.test(location.search)){var b=document.createElement('script');b.src='js/bot.js';document.body.appendChild(b);}
 </script>
 </body></html>

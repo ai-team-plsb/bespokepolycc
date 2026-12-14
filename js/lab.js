@@ -13,15 +13,15 @@ class Lab {
     sc.clearColor = new B.Color4(0.9, 0.95, 1, 1);
     const cam = this.cam = new B.ArcRotateCamera('cam', -Math.PI / 2, cfg.beta || 1.0, cfg.radius || 12, cfg.target || V(0, 0.5, 0), sc);
     cam.attachControl(canvas, true);
-    cam.wheelPrecision = 35; cam.lowerRadiusLimit = 3; cam.upperRadiusLimit = (cfg.radius || 12) * 1.5;
+    cam.wheelPrecision = 35; cam.lowerRadiusLimit = 3; cam.upperRadiusLimit = 40;
     cam.lowerBetaLimit = 0.15; cam.upperBetaLimit = 1.5; cam.panningSensibility = 0;
     const h = new B.HemisphericLight('h', V(0.3, 1, -0.2), sc); h.intensity = 0.85;
-    const d = new B.DirectionalLight('d', V(-0.4, -1, 0.5), sc); d.intensity = 0.55;
+    const d = new B.DirectionalLight('d', V(-0.4, -1, 0.5), sc); d.intensity = 0.6; d.position = V(8, 22, -10);
+    const sg = this.sg = new B.ShadowGenerator(1024, d); sg.useBlurExponentialShadowMap = true; sg.blurKernel = 14; sg.setDarkness(0.45);
+    window.LAB = this;
     window.addEventListener('resize', () => engine.resize());
-    sc.onBeforeRenderObservable.add(() => {
-      const dt = Math.min(0.1, engine.getDeltaTime() / 1000);
-      for (const f of this.tickers.slice()) { if (f(dt) === false) { const k = this.tickers.indexOf(f); if (k >= 0) this.tickers.splice(k, 1); } }
-    });
+    this.manual = /[?&]bot/.test(location.search);
+    sc.onBeforeRenderObservable.add(() => { if (!this.manual) this.tickAll(Math.min(0.1, engine.getDeltaTime() / 1000)); });
     sc.onPointerObservable.add(pi => {
       if (pi.type === B.PointerEventTypes.POINTERMOVE) {
         const p = sc.pick(sc.pointerX, sc.pointerY, m => !!(m.metadata && m.metadata.id) && m.isEnabled());
@@ -74,6 +74,15 @@ class Lab {
     return p;
   }
   pk(mesh, id) { mesh.metadata = { id }; return mesh; }
+  tickAll(dt) { for (const f of this.tickers.slice()) { if (f(dt) === false) { const k = this.tickers.indexOf(f); if (k >= 0) this.tickers.splice(k, 1); } } }
+  simulate(ms) { for (let t = 0; t < ms; t += 33) this.tickAll(0.033); }
+  wait(ms) { return new Promise(res => { const t0 = performance.now(); const f = () => (performance.now() - t0 >= ms ? res() : requestAnimationFrame(f)); f(); }); }
+  cast(m) { if (m && m.getTotalVertices && m.getTotalVertices() > 0 && !/^(lbl|sp|shell|puddle|oil|stream|drop|mist)/.test(m.name)) this.sg.addShadowCaster(m); }
+  focus(f) {
+    const c = this.cam, t0 = c.target.clone(), r0 = c.radius, a0 = c.alpha, b0 = c.beta;
+    const t1 = f.target || t0, r1 = f.radius || r0, a1 = f.alpha === undefined ? a0 : f.alpha, b1 = f.beta === undefined ? b0 : f.beta;
+    this.anim(1200, k => { c.setTarget(B.Vector3.Lerp(t0, t1, k), false, false, true); c.radius = r0 + (r1 - r0) * k; c.alpha = a0 + (a1 - a0) * k; c.beta = b0 + (b1 - b0) * k; });
+  }
   // Load an embedded .glb, fit to o.size (longest side), place at o.pos. Resolves to a node, or null on failure.
   model(name, o = {}) {
     return new Promise(res => {
@@ -89,7 +98,7 @@ class Lab {
               m.computeWorldMatrix(true); const b = m.getBoundingInfo().boundingBox;
               mn = B.Vector3.Minimize(mn, b.minimumWorld); mx = B.Vector3.Maximize(mx, b.maximumWorld);
             }
-            m.isPickable = false;
+            m.isPickable = false; this.cast(m);
           });
           const sz = mx.subtract(mn), k = (o.size || 1) / Math.max(sz.x, sz.y, sz.z), c = mn.add(mx).scale(0.5);
           const outer = new B.TransformNode('m_' + name, this.scene), inner = new B.TransformNode('mi_' + name, this.scene);
@@ -159,7 +168,11 @@ class Lab {
   }
 
   /* ---------- step engine ---------- */
-  start(steps) { this.steps = steps; this.renderSteps(); this.applyHints(); this.next(); }
+  start(steps) {
+    this.steps = steps; this.renderSteps(); this.applyHints();
+    this.scene.meshes.forEach(m => { if (/^(table|floor|wall)$/.test(m.name)) m.receiveShadows = true; else this.cast(m); });
+    this.next();
+  }
   renderSteps() {
     const ol = $('#steps'); ol.innerHTML = '';
     this.steps.forEach((s, k) => { const li = document.createElement('li'); li.textContent = (k + 1) + '. ' + s.short; li.className = k < this.i ? 'done' : (k === this.i ? 'now' : ''); ol.appendChild(li); });
@@ -168,7 +181,7 @@ class Lab {
   next() {
     this.i++; this.onPick = null; $('#opts').innerHTML = '';
     if (this.i >= this.steps.length) return this.finish();
-    const s = this.cur = this.steps[this.i]; this.renderSteps();
+    const s = this.cur = this.steps[this.i]; this.renderSteps(); if (s.focus) this.focus(s.focus); if (s.onStart) s.onStart(this);
     $('#stitle').textContent = 'Langkah ' + (this.i + 1) + ': ' + s.title;
     $('#q').textContent = s.q; $('#hint').textContent = s.hint ? '\uD83D\uDCA1 ' + s.hint : '';
     if (s.type === 'info') { const b = document.createElement('button'); b.className = 'primary'; b.textContent = s.button || 'Mula amali'; b.onclick = () => this.advance(0); $('#opts').appendChild(b); this.say('Baca arahan dan tekan butang untuk mula.', 'info'); }
@@ -225,6 +238,6 @@ class Lab {
       const k = 'polycc.' + this.cfg.id, old = JSON.parse(localStorage.getItem(k) || '{}');
       localStorage.setItem(k, JSON.stringify({ done: true, best: Math.max(old.best || 0, sc), tries: (old.tries || 0) + 1 }));
     } catch (e) { }
-    $('#result').hidden = false;
+    if (!/[?&]nomodal/.test(location.search)) $('#result').hidden = false;
   }
 }

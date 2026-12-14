@@ -8,7 +8,7 @@
   const box = (n, w, h, d, x, y, z, col, pick) => { const m = B.MeshBuilder.CreateBox(n, { width: w, height: h, depth: d }, sc); m.position.set(x, y, z); m.material = lab.mat(col); m.isPickable = !!pick; return m; };
 
   // outdoor unit
-  box('outdoor', 4.2, 3.2, 1.8, 3.4, 1.6, 1.9, '#e6ebf2');
+  const outdoor = box('outdoor', 4.2, 3.2, 1.8, 3.4, 1.6, 1.9, '#e6ebf2');
   const guard = B.MeshBuilder.CreateCylinder('guard', { diameter: 2.5, height: 0.08 }, sc);
   guard.rotation.x = Math.PI / 2; guard.position.set(2.5, 1.8, 0.98); guard.material = lab.mat('#3a4452'); guard.isPickable = false;
   const fan = new B.TransformNode('fan', sc); fan.position.set(2.5, 1.8, 0.92);
@@ -46,7 +46,7 @@
     return { piv, max: maxV };
   }
   const dl = dial('dlow', -4.0, 'RENDAH', 200, 110, 130), dh = dial('dhigh', -2.0, 'TINGGI', 500, 250, 350);
-  const setNeedle = (d, v) => { d.piv.rotation.z = (135 - 270 * Math.min(1, v / d.max)) * Math.PI / 180; };
+  const setNeedle = (d, v) => { d.base = (135 - 270 * Math.min(1, v / d.max)) * Math.PI / 180; d.piv.rotation.z = d.base; };
   setNeedle(dl, 0); setNeedle(dh, 0);
 
   // hoses
@@ -64,6 +64,20 @@
   showTemp(30);
   const dmat = new B.StandardMaterial('dmat', sc); dmat.emissiveTexture = dtx; dmat.disableLighting = true; dmat.backFaceCulling = false; disp.material = dmat;
 
+  lab.model('remote', { size: 1.1, bottom: true, pos: V(6.0, 0, -1.8), rotY: -0.5 });
+  const mistMat = lab.mat('#dff3ff', { alpha: 0.35, em: '#bfe6ff' });
+  const puff = (p, s = 0.25, dy = 0.9, dx = 0.3) => {
+    const m = B.MeshBuilder.CreateSphere('mist', { diameter: s }, sc); m.material = mistMat; m.position.copyFrom(p); m.isPickable = false; let life = 1.1;
+    lab.tickers.push(dt => { life -= dt; m.position.y += dt * dy; m.position.x += dt * dx; m.scaling.setAll(1 + (1.1 - life) * 3); m.visibility = Math.max(0, life / 1.1); if (life <= 0) { m.dispose(); return false; } });
+  };
+  let cooling = false, tt = 0;
+  lab.tickers.push(dt => {
+    tt += dt;
+    if (cooling && Math.random() < 0.5) puff(V(-4.5 + Math.random() * 4.5, 4.6, 2.0), 0.3, -0.9, 0.1);
+    if (fanSpeed > 0) outdoor.position.y = 1.6 + Math.sin(tt * 55) * 0.006;
+    [dl, dh].forEach(d => { d.piv.rotation.z = d.base + (fanSpeed > 0 ? Math.sin(tt * 32 + d.max) * 0.012 : 0); });
+  });
+  const sleep = ms => (window.BOTSLEEP ? window.BOTSLEEP(ms) : lab.wait(ms));
   const READ = { lowStart: 45, highStart: 215 };
   const steps = [
     { short: 'Mula', type: 'info', title: 'Pengenalan', q: 'Aircond rumah tidak sejuk. Anda perlu semak tekanan gas (R410A) dengan manifold gauge, cari puncanya, dan tambah gas dengan selamat.' },
@@ -72,11 +86,11 @@
         { label: '\uD83E\uDD7D Gogal keselamatan + sarung tangan', ok: true, msg: 'Betul. Gas bertekanan boleh menyembur dan menyebabkan luka beku.' },
         { label: '\uD83D\uDE0E Cermin mata hitam sahaja', msg: 'Tidak cukup. Sarung tangan perlu untuk elak luka beku, dan gogal perlu untuk lindungi mata dari semburan.' },
         { label: '\u23E9 Tak perlu, kerja sekejap sahaja', msg: 'Salah. Kemalangan berlaku dalam sekelip mata. PPE wajib setiap kali.', pen: 15 }] },
-    { short: 'Padam', type: 'pick', title: 'Matikan kuasa', q: 'Matikan bekalan kuasa sebelum menyambung hos. Klik isolator.', hint: 'Suis hijau di dinding sebelah kanan.',
+    { short: 'Padam', focus: { target: V(6.5, 2.2, 2), radius: 9, beta: 1.2 }, type: 'pick', title: 'Matikan kuasa', q: 'Matikan bekalan kuasa sebelum menyambung hos. Klik isolator.', hint: 'Suis hijau di dinding sebelah kanan.',
       targets: { isolator: { msg: 'Betul. Kuasa dimatikan dahulu sebelum menyentuh sambungan.' } },
       wrong: { port_low: 'Matikan kuasa dahulu di isolator.', port_high: 'Matikan kuasa dahulu di isolator.', hose_low: 'Matikan kuasa dahulu di isolator.', hose_high: 'Matikan kuasa dahulu di isolator.' },
       onOk: () => setPower(false) },
-    { short: 'Hos', type: 'custom', title: 'Sambung hos tolok', q: 'Klik hos, kemudian klik port yang betul. Ulang untuk kedua-dua hos.', hint: 'Biru ke port tekanan RENDAH. Merah ke port tekanan TINGGI.',
+    { short: 'Hos', focus: { target: V(0.5, 1.2, 0), radius: 11, beta: 1.15 }, bot: async l => { const pairs = new URLSearchParams(location.search).has('wrong') ? [['hose_high', 'port_low']] : []; pairs.push(['hose_low', 'port_low'], ['hose_high', 'port_high']); for (const [h, pt] of pairs) { l.onPick(h); await sleep(200); l.onPick(pt); await sleep(2200); } }, type: 'custom', title: 'Sambung hos tolok', q: 'Klik hos, kemudian klik port yang betul. Ulang untuk kedua-dua hos.', hint: 'Biru ke port tekanan RENDAH. Merah ke port tekanan TINGGI.',
       run: (l, s) => {
         let sel = null, n = 0; l.say('Klik hos dahulu.', 'info');
         l.onPick = id => {
@@ -89,22 +103,22 @@
           }
         };
       } },
-    { short: 'Hidup', type: 'pick', title: 'Hidupkan unit', q: 'Hidupkan semula kuasa untuk baca tekanan semasa unit berjalan. Klik isolator.', hint: 'Suis merah di dinding.',
+    { short: 'Hidup', focus: { target: V(0, 1.6, 0.6), radius: 11, beta: 1.2 }, type: 'pick', title: 'Hidupkan unit', q: 'Hidupkan semula kuasa untuk baca tekanan semasa unit berjalan. Klik isolator.', hint: 'Suis merah di dinding.',
       targets: { isolator: { msg: 'Unit berjalan. Lihat bacaan pada kedua-dua tolok.' } },
       onOk: l => { setPower(true); fanSpeed = 14; l.anim(1500, t => { setNeedle(dl, READ.lowStart * t); setNeedle(dh, READ.highStart * t); }); }, after: 2200 },
-    { short: 'Diagnos', type: 'choice', title: 'Apa masalahnya?', q: 'Tekanan rendah: 45 psi (normal 110-130). Tekanan tinggi: 215 psi (normal 250-350). Kedua-duanya rendah. Apa puncanya?', hint: 'Ingat: dua-dua rendah bermaksud gas tak cukup dalam sistem.',
+    { short: 'Diagnos', focus: { target: V(-2, 1.5, 0.8), radius: 8, beta: 1.25 }, type: 'choice', title: 'Apa masalahnya?', q: 'Tekanan rendah: 45 psi (normal 110-130). Tekanan tinggi: 215 psi (normal 250-350). Kedua-duanya rendah. Apa puncanya?', hint: 'Ingat: dua-dua rendah bermaksud gas tak cukup dalam sistem.',
       options: [
         { label: 'Gas kurang (bocor kecil)', ok: true, msg: 'Betul. Tekanan rendah pada kedua-dua sisi menunjukkan gas kurang.' },
         { label: 'Gas terlalu banyak', msg: 'Salah. Gas berlebihan akan menaikkan tekanan, bukan menurunkannya.' },
         { label: 'Kipas unit luar rosak', msg: 'Salah. Kipas rosak menaikkan tekanan tinggi, bukan menurunkannya. Lagipun kipas sedang berputar.' }] },
-    { short: 'Isi gas', type: 'gauge', title: 'Tambah gas', q: 'Buka injap dan isi gas. Tutup injap tepat bila jarum tolok rendah masuk zon hijau (110-130 psi).', hint: 'Jangan lepas zon hijau. Tekanan terlalu tinggi merosakkan pemampat.',
+    { short: 'Isi gas', focus: { target: V(0.5, 1.5, 0.5), radius: 11, beta: 1.2 }, type: 'gauge', title: 'Tambah gas', q: 'Buka injap dan isi gas. Tutup injap tepat bila jarum tolok rendah masuk zon hijau (110-130 psi).', hint: 'Jangan lepas zon hijau. Tekanan terlalu tinggi merosakkan pemampat.',
       max: 190, lo: 110, hi: 130, start: 45, rate: 16, unit: 'psi', openLabel: '\uD83D\uDFE2 Buka injap gas', stopLabel: '\uD83D\uDD34 Tutup injap',
       lowMsg: 'Masih rendah. Buka injap dan sambung isi.', highMsg: 'Terlalu tinggi! Pemampat boleh rosak. Gas dilepas dan anda mesti isi semula.',
       okMsg: 'Tepat. Tekanan dalam julat betul.',
-      onTick: (l, v) => { setNeedle(dl, v); setNeedle(dh, READ.highStart + (v - 45) * 0.9); },
+      onTick: (l, v) => { if (v > 45 && Math.random() < 0.25) puff(V(4.5, 0.7, 0.2), 0.2, 0.7, 0.2); setNeedle(dl, v); setNeedle(dh, READ.highStart + (v - 45) * 0.9); },
       onFail: l => { l.burst(V(4.5, 0.7, 0.4), '#bfe9ff', 30); } },
-    { short: 'Sejuk', type: 'custom', title: 'Uji penyejukan', q: 'Tunggu suhu bilik turun...',
-      run: l => { l.say('Pemampat berjalan. Suhu bilik turun.', 'info'); l.anim(4000, t => { showTemp(30 - 14 * t); }, () => { l.ok('Suhu turun ke 16\u00B0C. Aircond sejuk semula.'); l.advance(1800); }); } }
+    { short: 'Sejuk', focus: { target: V(-2, 3.6, 1.5), radius: 13, beta: 1.3 }, type: 'custom', title: 'Uji penyejukan', q: 'Tunggu suhu bilik turun...',
+      run: l => { cooling = true; l.say('Pemampat berjalan. Suhu bilik turun.', 'info'); l.anim(4000, t => { showTemp(30 - 14 * t); }, () => { l.ok('Suhu turun ke 16\u00B0C. Aircond sejuk semula.'); l.advance(1800); }); } }
   ];
   lab.start(steps);
 })();
