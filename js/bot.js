@@ -6,6 +6,7 @@
   window.BOTLOG = [];
   setInterval(async () => {
     const lab = window.LAB; if (lab && lab.i >= lab.steps.length && lab.steps.length && !lab._tail) { lab._tail = 1; lab.simulate(8000); return; }
+    if (lab && lab.cur && lab.cur._auto) lab.simulate(1500);
     if (!lab || !lab.cur || lab.locked || lab.i >= stopAt) return;
     const s = lab.cur; if (s._bot) return; s._bot = true; BOTLOG.push('step ' + lab.i + ' ' + s.type);
     await sleep(1600);
@@ -20,5 +21,6 @@
       for (let k = 0; k < 400; k++) { await sleep(50); const v = parseFloat(document.querySelector('#gval').textContent); if (v >= s.lo && v <= s.hi) { btn.click(); await sleep(300); if (btn.disabled || lab.cur !== s) break; btn.click(); } }
     }
     else if (s.type === 'custom' && s.bot) await s.bot(lab);
+    else if (s.type === 'custom') s._auto = true;
   }, 300);
 })();

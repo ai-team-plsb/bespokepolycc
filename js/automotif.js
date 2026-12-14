@@ -1,5 +1,6 @@
 (function () {
   const lab = new Lab({ id: 'automotif', title: 'Teknologi Automotif: Tukar Minyak Enjin & Penapis', radius: 19, beta: 1.2, target: V(-0.5, 1.4, 0) });
+  const good = (label, msg, extra) => Object.assign({ label, msg, ok: true }, extra), bad = (label, msg, extra) => Object.assign({ label, msg }, extra);
   const sc = lab.scene, sleep = ms => (window.BOTSLEEP ? window.BOTSLEEP(ms) : lab.wait(ms));
   const floor = B.MeshBuilder.CreateBox('floor', { width: 30, height: 0.4, depth: 16 }, sc);
   floor.position.y = -0.2; floor.material = lab.mat('#cfd9e6'); floor.isPickable = false;
@@ -11,7 +12,8 @@
   mk('railA', 9.5, 0.3, 0.3, -0.2, 0.9, -1.7, '#8d99aa', car); mk('railB', 9.5, 0.3, 0.3, -0.2, 0.9, 1.7, '#8d99aa', car);
   const shell = mk('shell', 9.5, 1.6, 3.6, -0.2, 1.9, 0, '#3f78c4', car); shell.material = lab.mat('#3f78c4', { alpha: 0.18 });
   const wheels = [[-3.4, -1.9], [-3.4, 1.9], [2.6, -1.9], [2.6, 1.9]].map(([x, z], k) => { const w = cyl('wheel' + k, 1.7, 0.6, x, 0.85, z, '#22262d', car); w.rotation.x = Math.PI / 2; lab.model('tire', { size: 1.8, pos: V(x, 0.85, z), parent: car, rotY: Math.PI / 2 }).then(h => { if (h) w.setEnabled(false); }); return w; });
-  mk('block', 3.2, 1.5, 2.0, -1.2, 2.1, 0, '#6a7586', car).material = lab.mat('#6a7586', { spec: 0.5 });
+  const blockMesh = mk('block', 3.2, 1.5, 2.0, -1.2, 2.1, 0, '#6a7586', car); blockMesh.material = lab.mat('#6a7586', { spec: 0.5 });
+  lab.model('four-cylinder-car-engine', { size: 3.4, pos: V(-1.2, 2.1, 0), parent: car }).then(h => { if (h) blockMesh.setEnabled(false); });
   mk('sump', 3.0, 0.5, 1.8, -1.2, 1.15, 0, '#3b4452', car).material = lab.mat('#3b4452', { spec: 0.5 });
   const plug = cyl('plug', 0.42, 0.3, -1.2, 0.75, 0, '#e5e9ef', car); lab.pk(plug, 'plug'); plug.isPickable = true;
   const filter = cyl('filter', 0.95, 1.2, 0.8, 1.4, 0, '#e8832a', car); lab.pk(filter, 'filter'); filter.isPickable = true;
@@ -29,6 +31,10 @@
   const jackBase = mk('jackbase', 1.6, 0.35, 1.1, 4.4, 0.18, -2.6, '#c9382f');
   const ram = cyl('ram', 0.35, 1.0, 4.4, 0.8, -2.6, '#c5ccd6'); ram.scaling.y = 0.5; ram.position.y = 0.55;
   const stands = [-3.9, 3.0].map((x, k) => { const s = cyl('stand' + k, 0.5, 1.7, x, 0.85, -2.4, '#e0a31a'); s.setEnabled(false); return s; });
+
+  lab.pk(jackBase, 'jack'); jackBase.isPickable = true; ram.metadata = { id: 'jack' }; ram.isPickable = true;
+  stands.forEach((s, k) => { lab.pk(s, 'stand' + k); s.isPickable = true; });
+  let usedLift = false;
 
   // basin and oil
   const basin = cyl('basin', 2.3, 0.4, 7.2, 0.2, -3, '#4d5968');
@@ -53,8 +59,11 @@
   lab.model('sparkplug', { size: 1.3, bottom: true, pos: V(-4.6, 0, -5.2), rotZ: 1.2 });
   lab.model('jumper', { size: 2.2, bottom: true, pos: V(-6.9, 0, -4.9), rotY: 0.5 });
   lab.model('tire', { size: 2.0, bottom: true, pos: V(-9.2, 0, 3.6), rotY: 0.3 });
+  lab.model('two-post-car-lift', { size: 7.5, bottom: true, pos: V(9.5, 0, 5.0), rotY: Math.PI / 2 }).then(h => { if (h) lab.label('Lif kereta dua tiang', V(9.5, 5.2, 5.0), { w: 2.8, h: 0.5 }); });
+  lab.model('engine-hoist-crane', { size: 5.0, bottom: true, pos: V(-9.5, 0, 5.2), rotY: 0.6 }).then(h => { if (h) lab.label('Kren enjin', V(-9.5, 4.2, 5.2), { w: 2.0, h: 0.5 }); });
+  lab.model('red-oil-drum', { size: 2.6, bottom: true, pos: V(9.6, 0, -3.8) }).then(h => { if (h) lab.label('Tong minyak terpakai', V(9.6, 3.4, -3.8), { w: 3.0, h: 0.5 }); });
   const jugHome = V(5.6, 0, 0.9);
-  lab.model('gascan', { size: 1.6, bottom: true, pos: jugHome }).then(h => { jug = h; });
+  lab.modelAny(['oil-can', 'gascan'], { size: 1.6, bottom: true, pos: jugHome }).then(h => { jug = h; });
   lab.label('Minyak 5W-30', V(5.6, 2.3, 0.9), { w: 2.0, h: 0.5 });
 
   const move = (n, to, ms, done) => { if (!n) return done && done(); const from = n.position.clone(); lab.anim(ms, t => n.position.copyFrom(B.Vector3.Lerp(from, to, t)), done); };
@@ -76,16 +85,37 @@
     { short: 'Mula', type: 'info', title: 'Pengenalan', q: 'Kereta pelanggan sampai untuk servis. Tukar minyak enjin dan penapis minyak ikut prosedur bengkel. Tiap langkah ada risiko jika salah.' },
     { short: 'Naik', type: 'choice', title: 'Naikkan kereta', q: 'Bagaimana cara selamat untuk kerja di bawah kereta?', hint: 'Jek hanya untuk mengangkat. Ia bukan untuk menyokong.',
       focus: { target: V(0.5, 1.4, -0.5), radius: 17, beta: 1.15 },
-      onOk: l => {
+      onOk: (l, idx) => {
+        usedLift = idx === 3;
         l.anim(1600, t => { car.position.y = 0.9 * t; ram.scaling.y = 0.5 + 0.9 * t; ram.position.y = 0.55 + 0.45 * t; }, () => {
+          if (idx === 3) return;
           stands.forEach((s, k) => { s.setEnabled(true); s.scaling.y = 0.01; setTimeout(() => l.anim(450, t => { s.scaling.y = 0.01 + 0.99 * t; s.position.y = 0.85 * s.scaling.y; }, () => l.burst(V(s.position.x, 0.2, s.position.z), '#ffffff', 8)), k * 250); });
         });
       },
       options: [
         { label: 'Naikkan dengan jek, terus kerja di bawah', msg: 'Bahaya! Jek boleh gagal dan kereta jatuh. Jangan sekali-kali bergantung pada jek sahaja.', pen: 20, fx: l => { l.burst(V(-1.2, 0.5, -2.5), '#ff8a3a', 30); l.anim(900, t => { car.position.y = 0.9 * Math.sin(t * 3.14); }); } },
         { label: 'Naikkan dengan jek, letak jack stand di titik angkat, turunkan sedikit ke stand', ok: true, msg: 'Betul. Jack stand menyokong beban. Kereta stabil untuk kerja.' },
-        { label: 'Sokong dengan timbunan bata', msg: 'Bata boleh pecah di bawah beban. Guna jack stand sahaja.', pen: 15 }], after: 3400 },
-    { short: 'Besen', type: 'choice', title: 'Sediakan besen minyak', q: 'Apa dibuat sebelum membuka plag minyak?', hint: 'Minyak lama akan mengalir sebaik plag dibuka.',
+        { label: 'Sokong dengan timbunan bata', msg: 'Bata boleh pecah di bawah beban. Guna jack stand sahaja.', pen: 15 },
+        { label: 'Guna lif kereta dua tiang, kunci lengan lif dahulu', ok: true, msg: 'Betul. Lif bengkel dengan kunci mekanikal juga cara selamat. Pastikan lengan di titik angkat.' }], after: 3400 },
+    { short: 'Stand', type: 'custom', title: 'Letak jack stand', q: 'Klik kedua-dua jack stand (kuning) untuk meletakkannya di bawah rel kereta. Kemudian klik jek untuk melepaskan tekanan perlahan-lahan.', hint: 'Dua silinder kuning, kemudian jek merah.',
+      focus: { target: V(0.5, 1, -1.5), radius: 14, beta: 1.1 },
+      bot: async l => { if (usedLift) return; for (const id of ['stand0', 'stand1', 'jack']) { l.onPick(id); await sleep(700); } },
+      run: l => {
+        if (usedLift) { l.ok('Lif sudah dikunci secara mekanikal. Jack stand tidak diperlukan.'); l.advance(1400); return; }
+        const set = {}; let n = 0;
+        l.say('Klik jack stand pertama.', 'info');
+        l.onPick = id => {
+          if (id === 'jack') {
+            if (n < 2) { l.bad('Letak kedua-dua jack stand dahulu sebelum melepaskan jek.', 15); return; }
+            l.ok('Jek dilepaskan perlahan. Kereta kini ditanggung jack stand.'); l.onPick = null;
+            l.anim(900, t => { car.position.y = 0.9 - 0.08 * t; ram.scaling.y = 1.4 - 0.2 * t; }); l.advance(1600); return;
+          }
+          if (!id.startsWith('stand') || set[id]) { l.bad('Bukan itu. Klik jack stand kuning.', 5); return; }
+          set[id] = 1; n++; const s = stands[+id.slice(5)]; const z0 = s.position.z;
+          l.anim(600, t => { s.position.z = z0 + (-1.6 - z0) * t; }, () => l.burst(V(s.position.x, 1.7, -1.6), '#ffffff', 8));
+          l.ok('Jack stand ' + n + ' diletakkan di bawah rel.'); if (n === 2) l.say('\u2714 Kedua-dua stand siap. Sekarang klik jek merah.', 'ok');
+        };
+      } },    { short: 'Besen', type: 'choice', title: 'Sediakan besen minyak', q: 'Apa dibuat sebelum membuka plag minyak?', hint: 'Minyak lama akan mengalir sebaik plag dibuka.',
       focus: { target: V(2.4, 0.8, -1), radius: 12, beta: 1.1 },
       onOk: l => { puddle.setEnabled(false); const from = basin.position.clone(); l.anim(1100, t => { basin.position.x = from.x + (-1.2 - from.x) * t; basin.position.z = from.z + (0 - from.z) * t; oil.position.x = basin.position.x; oil.position.z = basin.position.z; }); },
       options: [
@@ -125,7 +155,12 @@
       lowMsg: 'Masih longgar. Sambung ketatkan.', highMsg: 'Terlebih ketat! Ulir sump boleh rosak dan bocor. Anda mesti buka dan ulang.',
       onTick: (l, v) => { if (wrench) wrench.rotation.y = 0.8 - v * 0.06; },
       okMsg: 'Klik! 25 Nm, ikut spesifikasi pengilang.', onOk: l => { l.burst(V(-1.2, 1.2, 0), '#ffffff', 10); setTimeout(() => move(wrench, wrenchHome, 900), 700); } },
-    { short: 'Gred', type: 'choice', title: 'Pilih minyak', q: 'Buku manual kereta ini menyatakan 5W-30. Pilih minyak yang betul.', hint: 'Sentiasa ikut buku manual kereta.',
+    { short: 'Tong', type: 'choice', title: 'Buang minyak terpakai', q: 'Besen berisi minyak enjin lama. Bagaimana menguruskannya?', hint: 'Minyak terpakai mencemarkan air dan tanah.',
+      focus: { target: V(5, 1.5, -3.4), radius: 14, beta: 1.1 },
+      onOk: l => { const from = basin.position.clone(), to = V(9.2, 3.4, -3.8); l.anim(1600, t => { basin.position.copyFrom(B.Vector3.Lerp(from, to, t)); basin.rotation.z = -0.6 * t; oil.position.copyFrom(basin.position); oil.rotation.z = basin.rotation.z; oil.scaling.y = Math.max(0.01, 1 - t); }, () => { drip(9.6, 3.0, 1.2, 1000); }); },
+      options: [good('Tuang ke tong minyak terpakai yang dilabel untuk dikitar semula', 'Betul. Minyak terpakai ialah buangan yang mesti diuruskan dengan betul dan boleh dikitar semula.'),
+        bad('Tuang ke longkang', 'Mencemarkan air dan tanah. Minyak terpakai mesti diuruskan sebagai buangan terjadual.', { pen: 20 }),
+        bad('Bakar di belakang bengkel', 'Asap beracun dan bahaya kebakaran. Jangan.', { pen: 20 })], after: 3200 },    { short: 'Gred', type: 'choice', title: 'Pilih minyak', q: 'Buku manual kereta ini menyatakan 5W-30. Pilih minyak yang betul.', hint: 'Sentiasa ikut buku manual kereta.',
       focus: { target: V(3.5, 1.0, 0), radius: 11, beta: 1.15 },
       options: [
         { label: 'Minyak enjin 5W-30', ok: true, msg: 'Betul. Ikut spesifikasi pengilang.' },

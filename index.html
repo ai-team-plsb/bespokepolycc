@@ -5,20 +5,25 @@
 <header class="top"><div class="brand">POLYCC <b>e-Latih</b></div><div class="sp"></div><div class="who">Pelajar Demo</div></header>
 <div class="wrap">
 <section class="hero"><div><h1>Belajar dengan tangan, dalam 3D</h1><p>Praktis kerja bengkel dalam pelayar. Pilih alat, buat langkah, dan lihat akibatnya. Salah pun tak apa, tiada sesiapa yang cedera.</p></div>
-<div class="stats"><div class="stat"><b>3</b><span>Kursus amali</span></div><div class="stat"><b id="sdone">0</b><span>Selesai</span></div><div class="stat"><b id="sbest">-</b><span>Markah terbaik</span></div></div></section>
+<div class="stats"><div class="stat"><b>3</b><span>Kursus</span></div><div class="stat"><b>13</b><span>Modul amali</span></div><div class="stat"><b id="sdone">0</b><span>Selesai</span></div><div class="stat"><b id="sbest">-</b><span>Markah terbaik</span></div></div></section>
 <h2 class="sec">Kursus Amali 3D</h2>
 <div class="cards" id="cards"></div>
 <div class="note">Demo prototaip. Modul Teori dan Kuiz ditunjukkan sebagai reka bentuk portal. Amali 3D berfungsi sepenuhnya. Kursus dan langkah akan disahkan bersama pensyarah JPPKK dan disesuaikan dengan kurikulum.</div>
-<div class="note" id="credits"><b>Kredit model 3D</b> (Poly Pizza): Light bulb dan Pliers dan Toolbox oleh jeremy (CC-BY 3.0); Multimeter dan Car battery oleh J-Toastie (CC-BY 3.0); Air conditioner A oleh Poly by Google (CC-BY 3.0); Vehicle tire oleh Jarlan Perez (CC-BY 3.0); Wrench oleh CreativeTrio (CC0). Senarai penuh: <a href="CREDITS.csv">CREDITS.csv</a>.</div>
+<div class="note" id="credits"><b>Kredit model 3D</b>: model percuma daripada Poly Pizza (Poly by Google, J-Toastie, Quaternius, jeremy, Jarlan Perez, CreativeTrio, antoine1germ, Gopyrotos, Zsky, zeoxo, KolosStudios) dan Mint.gg. Lesen CC-BY 3.0 atau CC0. Senarai penuh setiap fail: <a href="CREDITS.csv">CREDITS.csv</a>.</div>
 </div>
 <script>
 var C=[
-{id:'elektrik',ic:'\u26A1',bg:'linear-gradient(135deg,#ffe9a8,#ffc94d)',tag:'Teknologi Elektrik',t:'Pendawaian: Pasang Plag 3-Pin',d:'Potong, kupas, sambung wayar api, neutral dan bumi, pilih fius. Salah sambung, ada percikan dan amaran.',mins:'10 min'},
-{id:'aircond',ic:'\u2744\uFE0F',bg:'linear-gradient(135deg,#c8ecff,#7cc7f0)',tag:'Penyejukan & Penyamanan Udara',t:'Semak dan Tambah Gas Aircond',d:'Sambung tolok manifold, baca tekanan, cari punca, tambah gas hingga jarum masuk zon hijau.',mins:'12 min'},
-{id:'automotif',ic:'\uD83D\uDE97',bg:'linear-gradient(135deg,#ffd0c2,#f59a7c)',tag:'Teknologi Automotif',t:'Tukar Minyak Enjin & Penapis',d:'Angkat kereta dengan selamat, buang minyak, tukar penapis, ketatkan ikut torque, isi paras minyak.',mins:'12 min'}];
-var el=document.getElementById('cards'),done=0,best=0;
-C.forEach(function(c){var s={};try{s=JSON.parse(localStorage.getItem('polycc.'+c.id)||'{}')}catch(e){}
+{id:'elektrik',ic:'\u26A1',bg:'linear-gradient(135deg,#ffe9a8,#ffc94d)',tag:'Sijil Teknologi Elektrik (SKE)',t:'Pendawaian: Pasang Plag 3-Pin',d:'Potong, kupas, sambung wayar api, neutral dan bumi, pilih fius, semak dengan multimeter. Salah sambung, ada percikan dan amaran.',mins:'10 min',
+ subs:[{id:'suis',t:'Litar lampu satu suis (Fasa Tunggal)'},{id:'penjana',t:'Penjana dan sambungan bekalan (Mesin Elektrik)'},{id:'solar',t:'Sistem Solar PV'}]},
+{id:'aircond',ic:'\u2744\uFE0F',bg:'linear-gradient(135deg,#c8ecff,#7cc7f0)',tag:'Sijil Penyejukan & Penyamanan Udara',t:'Semak dan Tambah Gas Aircond',d:'Sambung tolok manifold, baca tekanan, cari punca, tambah gas hingga jarum masuk zon hijau.',mins:'12 min',
+ subs:[{id:'filter',t:'Servis unit dalaman (penapis, kipas)'},{id:'unit',t:'Kenal pasti jenis unit aircond'}]},
+{id:'automotif',ic:'\uD83D\uDE97',bg:'linear-gradient(135deg,#ffd0c2,#f59a7c)',tag:'Sijil Servis Kenderaan Ringan (SKR)',t:'Tukar Minyak Enjin & Penapis',d:'Angkat kereta dengan jek dan jack stand, buang minyak, tukar penapis, ketatkan ikut torque, isi paras minyak, uruskan minyak terpakai.',mins:'14 min',
+ subs:[{id:'busi',t:'Tukar palam pencucuh (sistem elektrik enjin)'},{id:'bateri',t:'Jump-start dan semak bateri'},{id:'tayar',t:'Selenggara roda (tukar tayar)'},{id:'enjin',t:'Rombak rawat enjin (kren dan bahagian enjin)'},{id:'dashboard',t:'Pemeriksaan sistem kenderaan'}]}];
+function st(id){var s={};try{s=JSON.parse(localStorage.getItem('polycc.'+id)||'{}')}catch(e){}return s}
+var el=document.getElementById('cards'),done=0,best=0,total=0;
+C.forEach(function(c){var s=st(c.id);total+=1+c.subs.length;
 if(s.done)done++;if(s.best>best)best=s.best;
-el.insertAdjacentHTML('beforeend','<div class="course"><div class="img" style="background:'+c.bg+'"><span class="tag">'+c.tag+'</span>'+c.ic+'</div><div class="body"><h3>'+c.t+'</h3><p>'+c.d+'</p><ul class="mods"><li><span class="soon">\u25CB</span> Teori: nota dan video</li><li><span class="live">\u25CF</span> <b>Amali 3D interaktif</b></li><li><span class="soon">\u25CB</span> Kuiz akhir</li></ul><div class="prog"><i style="width:'+(s.done?100:0)+'%"></i></div><div class="meta"><span>'+(s.done?'Selesai':'Belum mula')+' &middot; '+c.mins+'</span><span>'+(s.best?'Terbaik: '+s.best:'')+'</span></div><a class="btn" href="course.html?c='+c.id+'">'+(s.done?'Cuba lagi':'Mula amali 3D')+'</a></div></div>');});
-document.getElementById('sdone').textContent=done;if(best)document.getElementById('sbest').textContent=best;
+var subs=c.subs.map(function(m){var r=st(m.id);if(r.done)done++;if(r.best>best)best=r.best;return '<li><span class="'+(r.done?'live':'soon')+'">'+(r.done?'\u2714':'\u25CB')+'</span> <a href="course.html?c='+m.id+'">'+m.t+'</a></li>';}).join('');
+el.insertAdjacentHTML('beforeend','<div class="course"><div class="img" style="background:'+c.bg+'"><span class="tag">'+c.tag+'</span>'+c.ic+'</div><div class="body"><h3>'+c.t+'</h3><p>'+c.d+'</p><ul class="mods"><li><span class="soon">\u25CB</span> Teori: nota dan video</li><li><span class="live">\u25CF</span> <b>Amali 3D utama</b></li>'+subs+'<li><span class="soon">\u25CB</span> Kuiz akhir</li></ul><div class="meta"><span>'+(s.done?'Utama selesai':'Belum mula')+' &middot; '+c.mins+'</span><span>'+(s.best?'Terbaik: '+s.best:'')+'</span></div><a class="btn" href="course.html?c='+c.id+'">'+(s.done?'Cuba lagi':'Mula amali 3D utama')+'</a></div></div>');});
+document.getElementById('sdone').textContent=done+'/'+total;if(best)document.getElementById('sbest').textContent=best;
 </script></body></html>

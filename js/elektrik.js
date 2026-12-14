@@ -62,22 +62,24 @@
   const mains = lab.makeCable('mains', 0.06, V(6.85, 1.0, -0.9), V(6.6, 0.3, 3.2), 0.1, lab.mat('#2b2f36')); mains.mesh.isPickable = false; mains.mesh.metadata = null;
 
   // GLB props
-  let bulbM = null, pliers = null, meter = null;
+  let bulbM = null, cutters = null, stripper = null, meter = null;
   lab.model('bulb', { size: 1.9, bottom: true, pos: V(6.6, 2.0, 3.4) }).then(h => { if (!h) return; bulb.setEnabled(false); bulbM = h; lab.glow(h, false); });
-  lab.model('outlet', { size: 2.4, pos: V(6.8, 1.2, -0.4), rotY: -Math.PI / 2 }).then(h => { if (h) sh.setEnabled(false); });
+  lab.modelAny(['ukoutlet', 'outlet'], { size: 2.4, pos: V(6.8, 1.2, -0.4), rotY: -Math.PI / 2 }).then(h => { if (h) sh.setEnabled(false); });
   lab.model('multimeter', { size: 2.8, bottom: true, pos: V(-4.2, 0, -4.4), rotY: 0.4 }).then(h => { meter = h; });
-  lab.model('pliers', { size: 2.8, bottom: true, pos: V(-6.5, 0, 2.2), rotX: Math.PI / 2, rotY: 0.6 }).then(h => { pliers = h; });
+  const toolOpt = { size: 2.8, bottom: true, rotY: 0.6 }, fb = { size: 2.8, bottom: true, rotX: Math.PI / 2, rotY: 0.6 };
+  lab.model('wire-cutters', Object.assign({ pos: V(-5.3, 0, 3.4) }, toolOpt)).then(h => h || lab.model('pliers', Object.assign({ pos: V(-5.3, 0, 3.4) }, fb))).then(h => { cutters = h; });
+  lab.model('wire-stripper-pliers', Object.assign({ pos: V(-5.8, 0, 1.4) }, toolOpt)).then(h => h || lab.model('pliers', Object.assign({ pos: V(-5.8, 0, 1.4) }, fb))).then(h => { stripper = h; });
+  lab.model('wooden-cable-spool', { size: 3.2, bottom: true, pos: V(9.0, 0, -5.0) }).then(h => { if (h) lab.label('Gelung kabel', V(9.0, 3.9, -5.0), { w: 2.0, h: 0.5 }); });
   lab.model('fusebox', { size: 4.2, bottom: true, pos: V(-1.5, 0, 6.2) }).then(h => { if (h) lab.label('Kotak fius (MCB)', V(-1.5, 4.8, 6.2), { w: 2.8, h: 0.5 }); });
 
   const move = (n, to, ms, done) => { if (!n) return done && done(); const from = n.position.clone(); lab.anim(ms, t => n.position.copyFrom(B.Vector3.Lerp(from, to, t)), done); };
-  const snip = (at, then) => {
-    if (!pliers) return then && then();
-    const home = pliers.position.clone();
-    move(pliers, at, 800, () => {
-      let n = 0; const tick = () => { pliers.scaling.y = n % 2 ? 1 : 0.8; if (++n < 6) setTimeout(tick, 90); else { pliers.scaling.y = 1; lab.burst(V(0, 1.2, at.z), '#ffffff', 14); move(pliers, home, 800, then); } }; tick();
+  const snip = (tool, at, then) => {
+    if (!tool) return then && then();
+    const home = tool.position.clone();
+    move(tool, at, 800, () => {
+      let n = 0; const tick = () => { tool.scaling.y = n % 2 ? 1 : 0.8; if (++n < 6) setTimeout(tick, 90); else { tool.scaling.y = 1; lab.burst(V(0, 1.2, at.z), '#ffffff', 14); move(tool, home, 800, then); } }; tick();
     });
   };
-
   const WRONG = {
     'brown>E': 'Wayar api (coklat) pada terminal bumi. Badan peralatan jadi hidup dan boleh menyebabkan kejutan elektrik maut.',
     'brown>N': 'Wayar api pada terminal neutral. Polariti terbalik. Peralatan masih hidup walaupun suis dimatikan.',
@@ -93,14 +95,14 @@
     { short: 'Mula', type: 'info', title: 'Pengenalan', q: 'Anda akan pasang plag 3-pin (BS 1363) pada pemanas 1000W 240V. Ikut urutan kerja sebenar. Langkah salah ada akibatnya, macam di bengkel.' },
     { short: 'Potong', type: 'choice', title: 'Potong kabel', q: 'Pilih alat untuk memotong kabel ikut panjang yang diperlukan.', hint: 'Alat tukang elektrik untuk wayar kuprum.',
       focus: { target: V(-1.5, 0.5, -3), radius: 12, beta: 0.85 },
-      onOk: () => snip(V(0, 1.5, -4.4)),
+      onOk: () => snip(cutters, V(0, 1.5, -4.4)),
       options: [
         { label: '\u2702\uFE0F Pemotong wayar (side cutter)', ok: true, msg: 'Betul. Potongan bersih dan selamat untuk kabel kuprum.' },
         { label: '\uD83D\uDCCE Gunting kertas', msg: 'Gunting kertas tak sesuai. Mata rosak dan hujung kabel renyuk, sambungan tak kemas.' },
         { label: '\uD83E\uDE9A Gergaji besi', msg: 'Terlalu kasar. Serpihan kuprum bertaburan dan penebat boleh koyak.' }], after: 2800 },
     { short: 'Kupas', type: 'choice', title: 'Kupas selongsong kabel', q: 'Pilih alat untuk mengupas penebat tanpa mencalar teras kuprum.', hint: 'Alat yang ada saiz lubang ikut saiz wayar.',
       focus: { target: V(0, 0.5, -2.4), radius: 8, beta: 0.8 },
-      onOk: l => { snip(V(0, 1.5, -2.9), null); Object.values(W).forEach((w, k) => setTimeout(() => { w.mesh.setEnabled(true); l.cableMove(w, w.S.add(V(0, 0, 0.05)), w.F, 700); }, 1600 + k * 250)); },
+      onOk: l => { snip(stripper, V(0, 1.5, -2.9), null); Object.values(W).forEach((w, k) => setTimeout(() => { w.mesh.setEnabled(true); l.cableMove(w, w.S.add(V(0, 0, 0.05)), w.F, 700); }, 1600 + k * 250)); },
       options: [
         { label: '\uD83E\uDDF0 Pengupas wayar (wire stripper)', ok: true, msg: 'Betul. Penebat terkupas, teras kuprum tidak tercalar. Tiga wayar kini kelihatan.' },
         { label: '\uD83D\uDD2A Pisau tajam', msg: 'Pisau mudah mencalar teras kuprum. Wayar mudah putus dan jadi panas pada tempat calar.' },

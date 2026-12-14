@@ -1,31 +1,48 @@
-file,model,author,licence,source
-multimeter.glb,Multimeter,J-Toastie,CC-BY 3.0,https://poly.pizza/m/yMU4bpnyME
-fusebox.glb,Fuse box,zeoxo,CC-BY 3.0,https://poly.pizza/m/dCzy46eI_IT
-switch.glb,Light switch,Jarlan Perez,CC-BY 3.0,https://poly.pizza/m/1xBl-8de6b0
-outlet.glb,Electrical outlet,Poly by Google,CC-BY 3.0,https://poly.pizza/m/2cHXx4qkHWU
-powerbox.glb,Power box,J-Toastie,CC-BY 3.0,https://poly.pizza/m/WFVjj4vnGg
-generator.glb,Generator,KolosStudios,CC-BY 3.0,https://poly.pizza/m/K58RQ63qR5
-solar.glb,Solar panel,Quaternius,Public domain (CC0),https://poly.pizza/m/ah89Y79JdT
-bulb.glb,Light bulb,jeremy,CC-BY 3.0,https://poly.pizza/m/eKaX3HRxj58
-powerstrip.glb,Power strip,Gopyrotos,CC-BY 3.0,https://poly.pizza/m/sENRzKncNb
-pliers.glb,Pliers,jeremy,CC-BY 3.0,https://poly.pizza/m/14FVXuvklov
-car.glb,Car,Quaternius,Public domain (CC0),https://poly.pizza/m/Cz6yDaUcM9
-carbattery.glb,Car battery,J-Toastie,CC-BY 3.0,https://poly.pizza/m/hLVNyFYOOX
-tire.glb,Vehicle tire,Jarlan Perez,CC-BY 3.0,https://poly.pizza/m/2SNngBhunHZ
-wrench.glb,Wrench,CreativeTrio,Public domain (CC0),https://poly.pizza/m/POJHQLnLvB
-sparkplug.glb,Spark plug,Poly by Google,CC-BY 3.0,https://poly.pizza/m/b5AlUtUp75O
-steering.glb,Steering wheel,Poly by Google,CC-BY 3.0,https://poly.pizza/m/bIYbhKwE4L0
-jumper.glb,Jumper cables,J-Toastie,CC-BY 3.0,https://poly.pizza/m/Qt4PcL7wjJ
-speedo.glb,Speedometer,Poly by Google,CC-BY 3.0,https://poly.pizza/m/17WlSF6dD-r
-gascan.glb,Fuel can,Quaternius,Public domain (CC0),https://poly.pizza/m/eS1OXGo51c
-toolbox.glb,Toolbox,jeremy,CC-BY 3.0,https://poly.pizza/m/20JcnkCnbAc
-ac3.glb,Split unit, indoor,J-Toastie,CC-BY 3.0,https://poly.pizza/m/zvwMPbf7tN
-ac1.glb,Air conditioner A,Poly by Google,CC-BY 3.0,https://poly.pizza/m/5KohLH0xc8d
-ac2.glb,Air conditioner B,Poly by Google,CC-BY 3.0,https://poly.pizza/m/12XRJPQ0Pur
-ac4.glb,Air conditioner C,Poly by Google,CC-BY 3.0,https://poly.pizza/m/3a3MIdsS17a
-ac5.glb,Air conditioner D,Poly by Google,CC-BY 3.0,https://poly.pizza/m/4m3lja-ZCkA
-ac6.glb,Air conditioner E,Quaternius,Public domain (CC0),https://poly.pizza/m/amFuyE3IF6
-ac7.glb,Air conditioner F,Quaternius,Public domain (CC0),https://poly.pizza/m/0MdE89Ijtt
-fan.glb,Fan,Zsky,CC-BY 3.0,https://poly.pizza/m/wYMa7vha9k
-remote.glb,Remote control,Poly by Google,CC-BY 3.0,https://poly.pizza/m/5pcD_YZujab
-vent.glb,Air vent,J-Toastie,CC-BY 3.0,https://poly.pizza/m/PCqBwDkgAz
+﻿"file","model","author","licence","source"
+"multimeter.glb","Multimeter","J-Toastie","CC-BY 3.0","https://poly.pizza/m/yMU4bpnyME"
+"fusebox.glb","Fuse box","zeoxo","CC-BY 3.0","https://poly.pizza/m/dCzy46eI_IT"
+"switch.glb","Light switch","Jarlan Perez","CC-BY 3.0","https://poly.pizza/m/1xBl-8de6b0"
+"outlet.glb","Electrical outlet","Poly by Google","CC-BY 3.0","https://poly.pizza/m/2cHXx4qkHWU"
+"powerbox.glb","Power box","J-Toastie","CC-BY 3.0","https://poly.pizza/m/WFVjj4vnGg"
+"generator.glb","Generator","KolosStudios","CC-BY 3.0","https://poly.pizza/m/K58RQ63qR5"
+"solar.glb","Solar panel","Quaternius","Public domain (CC0)","https://poly.pizza/m/ah89Y79JdT"
+"bulb.glb","Light bulb","jeremy","CC-BY 3.0","https://poly.pizza/m/eKaX3HRxj58"
+"powerstrip.glb","Power strip","Gopyrotos","CC-BY 3.0","https://poly.pizza/m/sENRzKncNb"
+"pliers.glb","Pliers","jeremy","CC-BY 3.0","https://poly.pizza/m/14FVXuvklov"
+"car.glb","Car","Quaternius","Public domain (CC0)","https://poly.pizza/m/Cz6yDaUcM9"
+"carbattery.glb","Car battery","J-Toastie","CC-BY 3.0","https://poly.pizza/m/hLVNyFYOOX"
+"tire.glb","Vehicle tire","Jarlan Perez","CC-BY 3.0","https://poly.pizza/m/2SNngBhunHZ"
+"wrench.glb","Wrench","CreativeTrio","Public domain (CC0)","https://poly.pizza/m/POJHQLnLvB"
+"sparkplug.glb","Spark plug","Poly by Google","CC-BY 3.0","https://poly.pizza/m/b5AlUtUp75O"
+"steering.glb","Steering wheel","Poly by Google","CC-BY 3.0","https://poly.pizza/m/bIYbhKwE4L0"
+"jumper.glb","Jumper cables","J-Toastie","CC-BY 3.0","https://poly.pizza/m/Qt4PcL7wjJ"
+"speedo.glb","Speedometer","Poly by Google","CC-BY 3.0","https://poly.pizza/m/17WlSF6dD-r"
+"gascan.glb","Fuel can","Quaternius","Public domain (CC0)","https://poly.pizza/m/eS1OXGo51c"
+"toolbox.glb","Toolbox","jeremy","CC-BY 3.0","https://poly.pizza/m/20JcnkCnbAc"
+"ac3.glb","Split unit","indoor","J-Toastie","CC-BY 3.0"
+"ac1.glb","Air conditioner A","Poly by Google","CC-BY 3.0","https://poly.pizza/m/5KohLH0xc8d"
+"ac2.glb","Air conditioner B","Poly by Google","CC-BY 3.0","https://poly.pizza/m/12XRJPQ0Pur"
+"ac4.glb","Air conditioner C","Poly by Google","CC-BY 3.0","https://poly.pizza/m/3a3MIdsS17a"
+"ac5.glb","Air conditioner D","Poly by Google","CC-BY 3.0","https://poly.pizza/m/4m3lja-ZCkA"
+"ac6.glb","Air conditioner E","Quaternius","Public domain (CC0)","https://poly.pizza/m/amFuyE3IF6"
+"ac7.glb","Air conditioner F","Quaternius","Public domain (CC0)","https://poly.pizza/m/0MdE89Ijtt"
+"fan.glb","Fan","Zsky","CC-BY 3.0","https://poly.pizza/m/wYMa7vha9k"
+"remote.glb","Remote control","Poly by Google","CC-BY 3.0","https://poly.pizza/m/5pcD_YZujab"
+"vent.glb","Air vent","J-Toastie","CC-BY 3.0","https://poly.pizza/m/PCqBwDkgAz"
+"ukoutlet.glb","UK 3-pin socket (BS 1363)","J-Toastie","CC-BY 3.0","https://poly.pizza/m/1DemxoAG7c"
+"wire-stripper-pliers.glb","Wire stripper","Mint.gg","CC0","https://mint.gg/free-3d-models/wire-stripper-pliers"
+"wire-cutters.glb","Wire cutters","Mint.gg","CC0","https://mint.gg/free-3d-models/wire-cutters"
+"outdoor-ac-condenser.glb","Outdoor condenser unit","Mint.gg","CC0","https://mint.gg/free-3d-models/outdoor-ac-condenser"
+"oil-can.glb","Oil can (closest)","Mint.gg","CC0","https://mint.gg/free-3d-models/oil-can"
+"four-cylinder-car-engine.glb","Four-cylinder engine","Mint.gg","CC0","https://mint.gg/free-3d-models/four-cylinder-car-engine"
+"wooden-cable-spool.glb","Cable drum","Mint.gg","CC0","https://mint.gg/free-3d-models/wooden-cable-spool"
+"two-post-car-lift.glb","Two-post car lift (closest)","Mint.gg","CC0","https://mint.gg/free-3d-models/two-post-car-lift"
+"engine-hoist-crane.glb","Engine hoist","Mint.gg","CC0","https://mint.gg/free-3d-models/engine-hoist-crane"
+"red-oil-drum.glb","Oil drum","Mint.gg","CC0","https://mint.gg/free-3d-models/red-oil-drum"
+"cablelong.glb","Cable","Quaternius","Public domain (CC0)","https://poly.pizza/m/WNfAG8VSD5"
+"ac8.glb","Outdoor unit, fan front","antoine1germ","CC-BY 3.0","https://poly.pizza/m/7qjZpwXt8n"
+"ac9.glb","Rooftop condensing unit","Poly by Google","CC-BY 3.0","https://poly.pizza/m/d_Wp5slO_2u"
+"v8-engine-block.glb","V8 engine block","Mint.gg","CC0","https://mint.gg/free-3d-models/v8-engine-block"
+"four-stroke-engine-cutaway.glb","Four-stroke engine cutaway","Mint.gg","CC0","https://mint.gg/free-3d-models/four-stroke-engine-cutaway"
+"engine-piston-assembly.glb","Piston assembly","Mint.gg","CC0","https://mint.gg/free-3d-models/engine-piston-assembly"
+"engine-crankshaft.glb","Crankshaft","Mint.gg","CC0","https://mint.gg/free-3d-models/engine-crankshaft"

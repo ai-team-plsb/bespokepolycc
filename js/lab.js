@@ -87,11 +87,14 @@ class Lab {
   model(name, o = {}) {
     return new Promise(res => {
       try {
-        if (!window.GLB || !GLB[name] || !B.SceneLoader) return res(null);
-        const bin = atob(GLB[name]), u = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-        const url = URL.createObjectURL(new Blob([u]));
-        B.SceneLoader.ImportMeshAsync('', '', url, this.scene, null, '.glb').then(r => {
+        if (!B.SceneLoader) return res(null);
+        let root = 'models/', file = name + '.glb', url = null;
+        if (window.GLB && GLB[name]) {
+          const bin = atob(GLB[name]), u = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+          url = URL.createObjectURL(new Blob([u])); root = ''; file = url;
+        }
+        B.SceneLoader.ImportMeshAsync('', root, file, this.scene, null, '.glb').then(r => {
           let mn = V(1e9, 1e9, 1e9), mx = V(-1e9, -1e9, -1e9);
           r.meshes.forEach(m => {
             if (m.getTotalVertices && m.getTotalVertices() > 0) {
@@ -109,11 +112,12 @@ class Lab {
           if (o.rotX) outer.rotation.x = o.rotX;
           if (o.rotZ) outer.rotation.z = o.rotZ;
           if (o.parent) outer.parent = o.parent;
-          URL.revokeObjectURL(url); res(outer);
+          if (url) URL.revokeObjectURL(url); res(outer);
         }).catch(() => res(null));
       } catch (e) { res(null); }
     });
   }
+  modelAny(names, o) { return names.reduce((pr, n) => pr.then(h => h || this.model(n, o)), Promise.resolve(null)); }
   glow(node, on) {
     node.getChildMeshes().forEach(m => {
       const mt = m.material; if (!mt) return;

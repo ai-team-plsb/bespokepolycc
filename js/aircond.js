@@ -8,18 +8,18 @@
   const box = (n, w, h, d, x, y, z, col, pick) => { const m = B.MeshBuilder.CreateBox(n, { width: w, height: h, depth: d }, sc); m.position.set(x, y, z); m.material = lab.mat(col); m.isPickable = !!pick; return m; };
 
   // outdoor unit
-  const outdoor = box('outdoor', 4.2, 3.2, 1.8, 3.4, 1.6, 1.9, '#e6ebf2');
+  const outdoor = box('outdoor', 4.2, 3.2, 1.8, 3.4, 1.6, 1.9, '#e6ebf2'); outdoor.__y = 1.6; let outdoorModel = null;
   const guard = B.MeshBuilder.CreateCylinder('guard', { diameter: 2.5, height: 0.08 }, sc);
   guard.rotation.x = Math.PI / 2; guard.position.set(2.5, 1.8, 0.98); guard.material = lab.mat('#3a4452'); guard.isPickable = false;
   const fan = new B.TransformNode('fan', sc); fan.position.set(2.5, 1.8, 0.92);
   for (let k = 0; k < 3; k++) { const bl = B.MeshBuilder.CreateBox('bl' + k, { width: 0.4, height: 1.0, depth: 0.04 }, sc); bl.material = lab.mat('#9fb0c4'); bl.parent = fan; bl.position.y = 0.5; const piv = new B.TransformNode('p' + k, sc); piv.parent = fan; piv.rotation.z = k * 2.094; bl.parent = piv; bl.isPickable = false; }
   let fanSpeed = 0; lab.tickers.push(dt => { fan.rotation.z -= fanSpeed * dt; });
   const portL = B.MeshBuilder.CreateCylinder('port_low', { diameter: 0.55, height: 0.4 }, sc);
-  portL.rotation.x = Math.PI / 2; portL.position.set(4.5, 0.7, 0.9); portL.material = lab.mat('#2a62c9', { spec: 0.5 }); lab.pk(portL, 'port_low');
+  portL.rotation.x = Math.PI / 2; portL.position.set(4.7, 0.8, 0.3); portL.material = lab.mat('#2a62c9', { spec: 0.5 }); lab.pk(portL, 'port_low');
   const portH = B.MeshBuilder.CreateCylinder('port_high', { diameter: 0.38, height: 0.4 }, sc);
-  portH.rotation.x = Math.PI / 2; portH.position.set(4.5, 1.6, 0.9); portH.material = lab.mat('#c92a2a', { spec: 0.5 }); lab.pk(portH, 'port_high');
-  lab.label('Port RENDAH (paip tebal)', V(4.5, 0.45, -0.3), { w: 3.0, h: 0.5 });
-  lab.label('Port TINGGI (paip nipis)', V(4.5, 2.4, 0.2), { w: 3.0, h: 0.5 });
+  portH.rotation.x = Math.PI / 2; portH.position.set(4.7, 1.7, 0.3); portH.material = lab.mat('#c92a2a', { spec: 0.5 }); lab.pk(portH, 'port_high');
+  lab.label('Port RENDAH (paip tebal)', V(4.7, 0.2, -0.3), { w: 3.0, h: 0.5 });
+  lab.label('Port TINGGI (paip nipis)', V(4.7, 2.5, 0.0), { w: 3.0, h: 0.5 });
 
   // isolator
   box('isobox', 0.9, 1.2, 0.35, 7.6, 2.2, 2.85, '#cfd6df');
@@ -64,6 +64,7 @@
   showTemp(30);
   const dmat = new B.StandardMaterial('dmat', sc); dmat.emissiveTexture = dtx; dmat.disableLighting = true; dmat.backFaceCulling = false; disp.material = dmat;
 
+  lab.model('outdoor-ac-condenser', { size: 4.4, bottom: true, pos: V(3.4, 0, 1.2) }).then(h => { if (!h) return; outdoor.setEnabled(false); guard.setEnabled(false); fan.setEnabled(false); outdoorModel = h; h.__y = h.position.y; });
   lab.model('remote', { size: 1.1, bottom: true, pos: V(6.0, 0, -1.8), rotY: -0.5 });
   const mistMat = lab.mat('#dff3ff', { alpha: 0.35, em: '#bfe6ff' });
   const puff = (p, s = 0.25, dy = 0.9, dx = 0.3) => {
@@ -74,7 +75,7 @@
   lab.tickers.push(dt => {
     tt += dt;
     if (cooling && Math.random() < 0.5) puff(V(-4.5 + Math.random() * 4.5, 4.6, 2.0), 0.3, -0.9, 0.1);
-    if (fanSpeed > 0) outdoor.position.y = 1.6 + Math.sin(tt * 55) * 0.006;
+    { const n = outdoorModel || outdoor; if (fanSpeed > 0) n.position.y = n.__y + Math.sin(tt * 55) * 0.006; }
     [dl, dh].forEach(d => { d.piv.rotation.z = d.base + (fanSpeed > 0 ? Math.sin(tt * 32 + d.max) * 0.012 : 0); });
   });
   const sleep = ms => (window.BOTSLEEP ? window.BOTSLEEP(ms) : lab.wait(ms));
@@ -115,7 +116,7 @@
       max: 190, lo: 110, hi: 130, start: 45, rate: 16, unit: 'psi', openLabel: '\uD83D\uDFE2 Buka injap gas', stopLabel: '\uD83D\uDD34 Tutup injap',
       lowMsg: 'Masih rendah. Buka injap dan sambung isi.', highMsg: 'Terlalu tinggi! Pemampat boleh rosak. Gas dilepas dan anda mesti isi semula.',
       okMsg: 'Tepat. Tekanan dalam julat betul.',
-      onTick: (l, v) => { if (v > 45 && Math.random() < 0.25) puff(V(4.5, 0.7, 0.2), 0.2, 0.7, 0.2); setNeedle(dl, v); setNeedle(dh, READ.highStart + (v - 45) * 0.9); },
+      onTick: (l, v) => { if (v > 45 && Math.random() < 0.25) puff(V(4.7, 0.8, 0.1), 0.2, 0.7, 0.2); setNeedle(dl, v); setNeedle(dh, READ.highStart + (v - 45) * 0.9); },
       onFail: l => { l.burst(V(4.5, 0.7, 0.4), '#bfe9ff', 30); } },
     { short: 'Sejuk', focus: { target: V(-2, 3.6, 1.5), radius: 13, beta: 1.3 }, type: 'custom', title: 'Uji penyejukan', q: 'Tunggu suhu bilik turun...',
       run: l => { cooling = true; l.say('Pemampat berjalan. Suhu bilik turun.', 'info'); l.anim(4000, t => { showTemp(30 - 14 * t); }, () => { l.ok('Suhu turun ke 16\u00B0C. Aircond sejuk semula.'); l.advance(1800); }); } }
