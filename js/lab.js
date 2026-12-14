@@ -24,8 +24,7 @@ class Lab {
     sc.onBeforeRenderObservable.add(() => { if (!this.manual) this.tickAll(Math.min(0.1, engine.getDeltaTime() / 1000)); });
     sc.onPointerObservable.add(pi => {
       if (pi.type === B.PointerEventTypes.POINTERMOVE) {
-        const p = sc.pick(sc.pointerX, sc.pointerY, m => !!(m.metadata && m.metadata.id) && m.isEnabled());
-        const m = p && p.hit ? p.pickedMesh : null;
+        const m = this.pickAt(sc.pointerX, sc.pointerY);
         if (m !== this.hover) {
           if (this.hover && this.hover !== this.sel) this.hover.renderOutline = false;
           this.hover = m;
@@ -34,8 +33,8 @@ class Lab {
         }
       } else if (pi.type === B.PointerEventTypes.POINTERTAP) {
         if (this.locked || !this.onPick) return;
-        const m = pi.pickInfo && pi.pickInfo.hit ? pi.pickInfo.pickedMesh : null;
-        if (m && m.metadata && m.metadata.id) this.onPick(m.metadata.id, m);
+        const m = this.pickAt(sc.pointerX, sc.pointerY);
+        if (m) this.onPick(m.metadata.id, m);
       }
     });
     engine.runRenderLoop(() => sc.render());
@@ -74,6 +73,19 @@ class Lab {
     return p;
   }
   pk(mesh, id) { mesh.metadata = { id }; return mesh; }
+  /* Pick under the pointer. Big objects (a car, a lift) must never block a small part the step asks for (a drain plug),
+     so when the current step names what it wants, the nearest WANTED object along the ray wins. */
+  pickAt(x, y) {
+    const hits = (this.scene.multiPick(x, y, m => !!(m.metadata && m.metadata.id) && m.isEnabled() && m.isVisible) || []).filter(h => h.hit).sort((a, b) => a.distance - b.distance);
+    if (!hits.length) return null;
+    const want = this.cur && this.cur.want;
+    if (want && want.length) {
+      const prim = this.cur.wantPrimary || want, id = h => h.pickedMesh.metadata.id;
+      const w = hits.find(h => prim.indexOf(id(h)) >= 0) || hits.find(h => want.indexOf(id(h)) >= 0);
+      return w ? w.pickedMesh : null;
+    }
+    return hits[0].pickedMesh;
+  }
   tickAll(dt) { for (const f of this.tickers.slice()) { if (f(dt) === false) { const k = this.tickers.indexOf(f); if (k >= 0) this.tickers.splice(k, 1); } } }
   simulate(ms) { for (let t = 0; t < ms; t += 33) this.tickAll(0.033); }
   wait(ms) { return new Promise(res => { const t0 = performance.now(); const f = () => (performance.now() - t0 >= ms ? res() : requestAnimationFrame(f)); f(); }); }
@@ -183,7 +195,7 @@ class Lab {
   }
   advance(ms = 1000) { this.locked = true; setTimeout(() => { this.locked = false; this.next(); }, ms); }
   next() {
-    this.i++; this.onPick = null; $('#opts').innerHTML = '';
+    this.i++; this.onPick = null; $('#opts').innerHTML = ''; this.clearMarks();
     if (this.i >= this.steps.length) return this.finish();
     const s = this.cur = this.steps[this.i]; this.renderSteps(); if (s.focus) this.focus(s.focus); if (s.onStart) s.onStart(this);
     $('#stitle').textContent = 'Langkah ' + (this.i + 1) + ': ' + s.title;
@@ -206,10 +218,32 @@ class Lab {
       o.appendChild(b);
     });
   }
+  /* A bouncing yellow arrow over the object the student must click next, so the instruction is never a guessing game. */
+  clearMarks() { (this.marks || []).forEach(k => { k.cone.dispose(); k.dead = true; }); this.marks = []; }
+  markTargets(ids) {
+    this.clearMarks();
+    const mat = this._markMat || (this._markMat = (() => { const m = new B.StandardMaterial('markM', this.scene); m.emissiveColor = new B.Color3(1, 0.82, 0.1); m.disableLighting = true; return m; })());
+    ids.forEach(id => {
+      const mesh = this.scene.meshes.find(m => m.metadata && m.metadata.id === id && m.isEnabled()); if (!mesh) return;
+      mesh.computeWorldMatrix(true); const bb = mesh.getBoundingInfo().boundingBox, ext = bb.extendSizeWorld;
+      const s = Math.min(0.9, Math.max(0.28, Math.max(ext.x, ext.y, ext.z) * 0.7));
+      const cone = B.MeshBuilder.CreateCylinder('mark', { diameterTop: 0, diameterBottom: s * 0.7, height: s, tessellation: 16 }, this.scene);
+      cone.rotation.x = Math.PI; cone.material = mat; cone.isPickable = false; cone.renderingGroupId = 1;
+      const k = { cone, mesh, s, t: 0, dead: false }; this.marks.push(k);
+      const place = () => {
+        k.mesh.computeWorldMatrix(true); const b = k.mesh.getBoundingInfo().boundingBox; cone.setEnabled(k.mesh.isEnabled() && $('#hints').checked);
+        cone.position.set(b.centerWorld.x, b.maximumWorld.y + k.s * 0.9 + Math.abs(Math.sin(k.t * 4)) * k.s * 0.6, b.centerWorld.z);
+      };
+      place();
+      this.tickers.push(dt => { if (k.dead) return false; k.t += dt; place(); });
+    });
+  }
   pickStep(s) {
+    this.markTargets(Object.keys(s.targets));
+    if (!s.want) { s.wantPrimary = Object.keys(s.targets); s.want = s.wantPrimary.concat(Object.keys(s.wrong || {})); }
     this.onPick = id => {
       const t = s.targets[id];
-      if (t) { this.onPick = null; this.ok(t.msg); if (s.onOk) s.onOk(this, id); this.advance(s.after || 1200); }
+      if (t) { this.onPick = null; this.clearMarks(); this.ok(t.msg); if (s.onOk) s.onOk(this, id); this.advance(s.after || 1200); }
       else { const m = (s.wrong && s.wrong[id]) || 'Bukan itu. Baca arahan dan cuba lagi.'; this.bad(m, 5); }
     };
   }

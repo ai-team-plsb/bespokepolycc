@@ -101,7 +101,7 @@
       targets: { isolator: { msg: 'Betul. Kuasa dimatikan dahulu sebelum menyentuh sambungan.' } },
       wrong: { port_low: 'Matikan kuasa dahulu di isolator.', port_high: 'Matikan kuasa dahulu di isolator.', hose_low: 'Matikan kuasa dahulu di isolator.', hose_high: 'Matikan kuasa dahulu di isolator.' },
       onOk: () => setPower(false) },
-    { short: 'Hos', focus: { target: V(0.5, 1.2, 0), radius: 11, beta: 1.15 }, bot: async l => { const pairs = new URLSearchParams(location.search).has('wrong') ? [['hose_high', 'port_low']] : []; pairs.push(['hose_low', 'port_low'], ['hose_high', 'port_high']); for (const [h, pt] of pairs) { l.onPick(h); await sleep(200); l.onPick(pt); await sleep(2200); } }, type: 'custom', title: 'Sambung hos tolok', q: 'Klik hos, kemudian klik port yang betul. Ulang untuk kedua-dua hos.', hint: 'Biru ke port tekanan RENDAH. Merah ke port tekanan TINGGI.',
+    { short: 'Hos', want: ['hose_low', 'hose_high', 'port_low', 'port_high'], focus: { target: V(0.5, 1.2, 0), radius: 11, beta: 1.15 }, bot: async l => { const pairs = new URLSearchParams(location.search).has('wrong') ? [['hose_high', 'port_low']] : []; pairs.push(['hose_low', 'port_low'], ['hose_high', 'port_high']); for (const [h, pt] of pairs) { window.BOTCLICK(h); await sleep(200); window.BOTCLICK(pt); await sleep(2200); } }, type: 'custom', title: 'Sambung hos tolok', q: 'Klik hos, kemudian klik port yang betul. Ulang untuk kedua-dua hos.', hint: 'Biru ke port tekanan RENDAH. Merah ke port tekanan TINGGI.',
       run: (l, s) => {
         let sel = null, n = 0; l.say('Klik hos dahulu.', 'info');
         l.onPick = id => {

@@ -59,20 +59,20 @@ MINI.bateri = {
     { id: 'car2', model: 'car', size: 6.5, bottom: true, pos: [4, 0, 3.6], rot: [0, -PI / 2, 0], box: [6.5, 2, 2.6], color: '#2f9e6a', onLoad: (m, r, h) => fadeCar(h, 0.35) },
     { id: 'deadbat', model: 'carbattery', size: 0.9, bottom: true, pos: [-1.9, 0.35, 3.2], box: [0.9, 0.7, 0.55], color: '#333' },
     { id: 'goodbat', model: 'carbattery', size: 0.9, bottom: true, pos: [1.9, 0.35, 3.2], box: [0.9, 0.7, 0.55], color: '#333' },
-    { id: 'tagL', pos: [-1.9, 0.02, 2.2], box: [0.01, 0.01, 0.01], color: '#ffffff', label: 'Kereta rosak', lw: 1.8 },
-    { id: 'tagR', pos: [1.9, 0.02, 2.2], box: [0.01, 0.01, 0.01], color: '#ffffff', label: 'Kereta penderma', lw: 2.2 },
-    { id: 'dp', shape: 'cyl', pos: [-2.15, 1.12, 3.2], box: [0.16, 0.12, 0.16], color: '#d63b3b', pick: true, label: '+', lw: 0.5 },
-    { id: 'gp', shape: 'cyl', pos: [1.65, 1.12, 3.2], box: [0.16, 0.12, 0.16], color: '#d63b3b', pick: true, label: '+', lw: 0.5 },
-    { id: 'gn', shape: 'cyl', pos: [2.15, 1.12, 3.2], box: [0.16, 0.12, 0.16], color: '#222', pick: true, label: '\u2212', lw: 0.5 },
-    { id: 'dg', pos: [-2.7, 0.85, 4.2], box: [0.28, 0.28, 0.28], color: '#8d99aa', pick: true, label: 'Bolt', lw: 0.8 },
+    { id: 'tagL', pos: [-4.2, 0.02, 2.0], box: [0.01, 0.01, 0.01], color: '#ffffff', label: 'Kereta rosak', lw: 1.8 },
+    { id: 'tagR', pos: [4.2, 0.02, 2.0], box: [0.01, 0.01, 0.01], color: '#ffffff', label: 'Kereta penderma', lw: 2.2 },
+    { id: 'dp', shape: 'cyl', pos: [-2.15, 1.18, 3.2], box: [0.26, 0.18, 0.26], color: '#ff2a2a', pick: true, label: '+ lemah', lw: 1.6 },
+    { id: 'gp', shape: 'cyl', pos: [1.65, 1.18, 3.2], box: [0.26, 0.18, 0.26], color: '#ff2a2a', pick: true, label: '+', lw: 0.8 },
+    { id: 'gn', shape: 'cyl', pos: [2.15, 1.18, 3.2], box: [0.26, 0.18, 0.26], color: '#111111', pick: true, label: '\u2212', lw: 0.8 },
+    { id: 'dg', pos: [-2.7, 0.95, 4.0], box: [0.34, 0.34, 0.34], color: '#c0c8d2', pick: true, label: 'Bolt enjin', lw: 1.8 },
     { id: 'jumper', model: 'jumper', size: 2.4, bottom: true, pos: [0, 0, 1.0], box: [2.4, 0.2, 1], color: '#d63b3b', label: 'Kabel jumper', lw: 1.8 },
-    { id: 'meter', model: 'multimeter', size: 1.4, bottom: true, pos: [-0.8, 0, 0.6], box: [0.6, 1.4, 0.3], color: '#e0a31a', label: 'Multimeter', lw: 1.8 }
+    { id: 'meter', model: 'multimeter', size: 1.4, bottom: true, pos: [-4.2, 0, 1.0], box: [0.6, 1.4, 0.3], color: '#e0a31a', label: 'Multimeter', lw: 1.8 }
   ],
   steps: [
     info('Kereta pelanggan tidak boleh hidup kerana bateri lemah. Bonet kedua-dua kereta dibuka. Ukur bateri, kemudian jump-start dengan kabel jumper ikut urutan yang selamat.'),
     { short: 'Ukur', type: 'choice', title: 'Ukur voltan bateri', q: 'Prob multimeter diletak pada terminal bateri lemah (enjin mati). Bacaan 11.4 V. Apa maksudnya?', hint: 'Bateri penuh kira-kira 12.6 V.', focus: { target: [-1.9, 1, 3.2], radius: 6 },
-      begin: [['move', 'meter', [-1.9, 0, 1.9], 900], ['fn', m => { m.act(['cable', 'pr', [-1.9, 0.9, 1.9], [-2.15, 1.18, 3.2], '#d63b3b', -0.2, 0.03]); m.act(['cable', 'pb', [-1.85, 0.9, 1.9], [-1.65, 1.18, 3.2], '#222', -0.2, 0.03]); m.act(['text', 'meter', '11.4 V']); }]],
-      options: [good('Bateri lemah, perlu di-jump atau dicas', 'Betul. 11.4 V jauh di bawah 12.6 V.', { run: [['uncable', 'pr'], ['uncable', 'pb'], ['move', 'meter', [-0.8, 0, 0.6], 800]] }),
+      begin: [['move', 'meter', [-2.9, 0, 1.9], 900], ['fn', m => { m.act(['cable', 'pr', [-2.9, 0.9, 1.9], [-2.15, 1.18, 3.2], '#d63b3b', -0.2, 0.03]); m.act(['cable', 'pb', [-2.85, 0.9, 1.9], [-1.65, 1.18, 3.2], '#222', -0.2, 0.03]); m.act(['text', 'meter', '11.4 V']); }]],
+      options: [good('Bateri lemah, perlu di-jump atau dicas', 'Betul. 11.4 V jauh di bawah 12.6 V.', { run: [['uncable', 'pr'], ['uncable', 'pb'], ['move', 'meter', [-4.2, 0, 1.0], 800]] }),
         bad('Bateri penuh, masalah di tempat lain', 'Bateri penuh kira-kira 12.6 V. 11.4 V sudah lemah.'),
         bad('Bateri rosak, buang segera', 'Belum tentu. Bateri lemah boleh di-jump atau dicas dahulu.')] },
     { short: 'Sedia', type: 'choice', title: 'Sebelum sambung', q: 'Sebelum menyambung kabel jumper:', hint: 'Elak percikan.', focus: { target: [0, 1, 3.4], radius: 9 },
@@ -122,15 +122,15 @@ MINI.tayar = {
         const pick = cand.map(x => ({ mesh: x, bb: bbox(x) })).sort((a, b) => B.Vector3.Distance(a.bb.centerWorld, m.lab.cam.position) - B.Vector3.Distance(b.bb.centerWorld, m.lab.cam.position))[0];
         const bb = pick.bb, c = bb.centerWorld.clone(), ext = bb.extendSizeWorld.clone();
         pick.mesh.setPivotPoint(bb.center);
-        const R = Math.max(ext.x, ext.y), zf = c.z - ext.z - 0.1;
+        const R = Math.max(ext.x, ext.y), zf = c.z - ext.z - 0.2;
         T.W = { mesh: pick.mesh, c, R, half: ext.z };
         const pts = [90, 18, -54, -126, 162].map(a => [c.x + Math.cos(a * PI / 180) * R * 0.34, c.y + Math.sin(a * PI / 180) * R * 0.34]);
-        pts.forEach((q, k) => { const r = m.add({ id: 'n' + (k + 1), shape: 'cyl', pos: [q[0], q[1], zf], box: [R * 0.16, R * 0.14, R * 0.16], color: '#d4a92a', pick: true }); r.g.rotation.x = -PI / 2; r.g.setParent(rec.g); const a = [90, 18, -54, -126, 162][k] * PI / 180; r.label = m.lab.label(String(k + 1), V(Math.cos(a) * R * 0.42, 0.2, Math.sin(a) * R * 0.42), { w: 0.42, h: 0.36, parent: r.g }); r.label.rotation.x = 0; });
+        pts.forEach((q, k) => { const r = m.add({ id: 'n' + (k + 1), shape: 'cyl', pos: [q[0], q[1], zf], box: [R * 0.2, R * 0.2, R * 0.2], color: '#e3b52c', pick: true }); r.g.rotation.x = -PI / 2; r.g.setParent(rec.g); const a = [90, 18, -54, -126, 162][k] * PI / 180; r.label = m.lab.label(String(k + 1), V(Math.cos(a) * R * 0.3, 0.25, Math.sin(a) * R * 0.3), { w: 0.26, h: 0.24, parent: r.g }); r.label.rotation.x = 0; });
         const base = pick.mesh.name.replace(/_primitive\d+$/, ''); cand.filter(x => x.name.indexOf(base) === 0).forEach(x => x.setEnabled(false)); const g = m.add({ id: 'oldwheel', model: 'tire', size: R * 2.05, pos: [c.x, c.y, c.z], rot: [0, PI / 2, 0], box: [R * 2, R * 2, ext.z * 2], pick: true, color: '#222' }); g.g.setParent(rec.g);
         m.add({ id: 'newtire', model: 'tire', size: R * 2.1, pos: [c.x + 3.4, R, c.z - 3.2], rot: [0, PI / 2, 0], box: [R * 2, R * 2, 0.7], color: '#222', pick: true, label: 'Tayar baru', lw: 1.5 });
         m.add({ id: 'jack', pos: [c.x - 3.2, 0, c.z + 1.4], bottom: true, box: [1.6, 0.4, 1.0], color: '#c9382f', pick: true, label: 'Jek troli', lw: 1.4 });
         m.add({ id: 'ram', pos: [c.x - 3.2, 0.4, c.z + 1.4], bottom: true, box: [0.3, 0.3, 0.3], color: '#c5ccd6', hidden: true });
-        m.add({ id: 'stand', shape: 'cyl', pos: [c.x - 1.6, 0, c.z + 1.7], bottom: true, box: [0.5, 0.9, 0.5], color: '#e0a31a', hidden: true });
+        m.add({ id: 'stand', shape: 'cyl', pos: [c.x - 1.6, 0, c.z + 1.7], bottom: true, box: [0.5, 0.9, 0.5], color: '#e0a31a', hidden: true, pick: true, label: 'Jack stand', lw: 1.6 });
         m.add({ id: 'wrench', model: 'wrench', size: 2.4, bottom: true, pos: [c.x + 2.4, 0, c.z - 2.4], box: [2, 0.3, 0.6], color: '#8d99aa', label: 'Sepana roda', lw: 1.5 });
         m.lab.focus({ target: c.clone(), radius: 11, beta: 1.15 });
       } }

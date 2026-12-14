@@ -112,11 +112,11 @@
         { label: '\uD83E\uDDF0 Pengupas wayar (wire stripper)', ok: true, msg: 'Betul. Penebat terkupas, teras kuprum tidak tercalar. Tiga wayar kini kelihatan.' },
         { label: '\uD83D\uDD2A Pisau tajam', msg: 'Pisau mudah mencalar teras kuprum. Wayar mudah putus dan jadi panas pada tempat calar.' },
         { label: '\uD83E\uDDB7 Gigit dengan gigi', msg: 'Bahaya dan tak bersih. Jangan sekali-kali buat begini.' }], after: 3200 },
-    { short: 'Sambung', type: 'custom', title: 'Sambung wayar ke terminal', q: 'Klik satu wayar, kemudian klik terminal yang betul. Ulang untuk ketiga-tiga wayar.', hint: 'Coklat = Api (L). Biru = Neutral (N). Hijau-kuning = Bumi (E).',
+    { short: 'Sambung', type: 'custom', want: ['wire_brown', 'wire_blue', 'wire_gy', 'term_L', 'term_N', 'term_E'], title: 'Sambung wayar ke terminal', q: 'Klik satu wayar, kemudian klik terminal yang betul. Ulang untuk ketiga-tiga wayar.', hint: 'Coklat = Api (L). Biru = Neutral (N). Hijau-kuning = Bumi (E).',
       focus: { target: V(0, 0.4, -0.6), radius: 8.5, beta: 0.7 },
       bot: async l => {
         if (new URLSearchParams(location.search).has('wrong')) { l.onPick('wire_brown'); await sleep(200); l.onPick('term_E'); await sleep(2200); await waitFree(l); }
-        for (const [w, t] of [['wire_brown', 'term_L'], ['wire_blue', 'term_N'], ['wire_gy', 'term_E']]) { l.onPick(w); await sleep(200); l.onPick(t); await sleep(1000); await waitFree(l); }
+        for (const [w, t] of [['wire_brown', 'term_L'], ['wire_blue', 'term_N'], ['wire_gy', 'term_E']]) { window.BOTCLICK(w); await sleep(200); window.BOTCLICK(t); await sleep(1000); await waitFree(l); }
       },
       run: (l, s) => {
         let sel = null, n = 0;

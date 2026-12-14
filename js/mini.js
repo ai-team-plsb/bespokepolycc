@@ -16,7 +16,9 @@ class Mini {
     ph.parent = g; ph.position.y = o.bottom ? bx[1] / 2 : 0; if (o.offset) ph.position = V(...o.offset); ph.material = lab.mat(o.color || '#8aa0b8', { spec: 0.3 });
     ph.isPickable = !!o.pick; if (o.pick) lab.pk(ph, o.id);
     const rec = this.O[o.id] = { g, ph, node: null, o, label: null };
-    if (o.label) rec.label = lab.label(o.label, V(0, (o.bottom ? bx[1] : bx[1] / 2) + 0.9, 0), { parent: g, w: o.lw || 2.4, h: 0.5 });
+    // small parts (terminals, nuts) get a small label sitting right on them, big objects a normal one above
+    const small = Math.max(bx[0], bx[1], bx[2]) < 0.6;
+    if (o.label) rec.label = lab.label(o.label, V(0, (o.bottom ? bx[1] : bx[1] / 2) + (small ? 0.28 : 0.7), 0), { parent: g, w: (o.lw || 2.4) * (small ? 0.55 : 0.85), h: small ? 0.28 : 0.42 });
     if (o.model) lab.model(o.model, { size: o.size || 1, bottom: !!o.bottom, pos: V(0, 0, 0), parent: g, rotX: o.rot && o.rot[0], rotY: o.rot && o.rot[1], rotZ: o.rot && o.rot[2] }).then(h => {
       if (!h) return; rec.node = h;
       if (o.pick) { ph.visibility = 0.001; } else ph.setEnabled(false);
@@ -90,17 +92,18 @@ class Mini {
       if (ok) s.onOk = () => me.run(ok);
     } else if (s.type === 'seq') {
       const q = s;
-      return { short: q.short, title: q.title, q: q.q, hint: q.hint, focus: s.focus, onStart: s.onStart, type: 'custom',
+      return { short: q.short, title: q.title, q: q.q, hint: q.hint, focus: s.focus, onStart: s.onStart, type: 'custom', want: q.order.slice(),
         run: l => {
-          let k = 0; l.say('Klik mengikut urutan yang betul.', 'info');
+          let k = 0; l.say('Klik objek yang ditunjuk anak panah kuning, ikut urutan.', 'info');
+          l.markTargets([q.order[0]]);
           l.onPick = id => {
             const want = q.order[k];
-            if (id === want) { l.ok((q.msgs && q.msgs[id]) || 'Betul.'); if (q.on && q.on[id]) me.run(q.on[id]); k++; if (k >= q.order.length) { l.onPick = null; l.advance(1300); } }
+            if (id === want) { l.ok((q.msgs && q.msgs[id]) || 'Betul.'); if (q.on && q.on[id]) me.run(q.on[id]); k++; if (k >= q.order.length) { l.onPick = null; l.clearMarks(); l.advance(1300); } else setTimeout(() => l.markTargets([q.order[k]]), 350); }
             else if (q.order.includes(id)) l.bad(q.wrong || 'Urutan salah. Fikir semula langkah seterusnya.', 10);
             else l.bad('Bukan itu.', 5);
           };
         },
-        bot: async l => { for (const id of q.order) { l.onPick(id); await bot(700); } } };
+        bot: async l => { for (const id of q.order) { (window.BOTCLICK || l.onPick)(id); await bot(900); } } };
     }
     return s;
   }
