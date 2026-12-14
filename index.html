@@ -1,1 +1,23 @@
-<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=v2/"><title>POLYCC</title><a href="v2/">POLYCC</a>
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>POLYCC e-Latih - Amali 3D</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header class="top"><div class="brand">POLYCC <b>e-Latih</b></div><div class="sp"></div><div class="who">Pelajar Demo</div></header>
+<div class="wrap">
+<section class="hero"><div><h1>Belajar dengan tangan, dalam 3D</h1><p>Praktis kerja bengkel dalam pelayar. Pilih alat, buat langkah, dan lihat akibatnya. Salah pun tak apa, tiada sesiapa yang cedera.</p></div>
+<div class="stats"><div class="stat"><b>3</b><span>Kursus amali</span></div><div class="stat"><b id="sdone">0</b><span>Selesai</span></div><div class="stat"><b id="sbest">-</b><span>Markah terbaik</span></div></div></section>
+<h2 class="sec">Kursus Amali 3D</h2>
+<div class="cards" id="cards"></div>
+<div class="note">Demo prototaip. Modul Teori dan Kuiz ditunjukkan sebagai reka bentuk portal. Amali 3D berfungsi sepenuhnya. Kursus dan langkah akan disahkan bersama pensyarah JPPKK dan disesuaikan dengan kurikulum.</div>
+</div>
+<script>
+var C=[
+{id:'elektrik',ic:'\u26A1',bg:'linear-gradient(135deg,#ffe9a8,#ffc94d)',tag:'Teknologi Elektrik',t:'Pendawaian: Pasang Plag 3-Pin',d:'Potong, kupas, sambung wayar api, neutral dan bumi, pilih fius. Salah sambung, ada percikan dan amaran.',mins:'10 min'},
+{id:'aircond',ic:'\u2744\uFE0F',bg:'linear-gradient(135deg,#c8ecff,#7cc7f0)',tag:'Penyejukan & Penyamanan Udara',t:'Semak dan Tambah Gas Aircond',d:'Sambung tolok manifold, baca tekanan, cari punca, tambah gas hingga jarum masuk zon hijau.',mins:'12 min'},
+{id:'automotif',ic:'\uD83D\uDE97',bg:'linear-gradient(135deg,#ffd0c2,#f59a7c)',tag:'Teknologi Automotif',t:'Tukar Minyak Enjin & Penapis',d:'Angkat kereta dengan selamat, buang minyak, tukar penapis, ketatkan ikut torque, isi paras minyak.',mins:'12 min'}];
+var el=document.getElementById('cards'),done=0,best=0;
+C.forEach(function(c){var s={};try{s=JSON.parse(localStorage.getItem('polycc.'+c.id)||'{}')}catch(e){}
+if(s.done)done++;if(s.best>best)best=s.best;
+el.insertAdjacentHTML('beforeend','<div class="course"><div class="img" style="background:'+c.bg+'"><span class="tag">'+c.tag+'</span>'+c.ic+'</div><div class="body"><h3>'+c.t+'</h3><p>'+c.d+'</p><ul class="mods"><li><span class="soon">\u25CB</span> Teori: nota dan video</li><li><span class="live">\u25CF</span> <b>Amali 3D interaktif</b></li><li><span class="soon">\u25CB</span> Kuiz akhir</li></ul><div class="prog"><i style="width:'+(s.done?100:0)+'%"></i></div><div class="meta"><span>'+(s.done?'Selesai':'Belum mula')+' &middot; '+c.mins+'</span><span>'+(s.best?'Terbaik: '+s.best:'')+'</span></div><a class="btn" href="course.html?c='+c.id+'">'+(s.done?'Cuba lagi':'Mula amali 3D')+'</a></div></div>');});
+document.getElementById('sdone').textContent=done;if(best)document.getElementById('sbest').textContent=best;
+</script></body></html>

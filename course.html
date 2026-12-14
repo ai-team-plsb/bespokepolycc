@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amali 3D - POLYCC e-Latih</title><link rel="stylesheet" href="css/style.css"></head>
+<body class="lab">
+<header class="top"><a href="index.html" class="back">&larr; Kembali ke portal</a><div class="brand">POLYCC <b>e-Latih</b></div><div class="sp"></div><div class="who">Pelajar Demo</div></header>
+<main class="labgrid">
+<section class="stage"><canvas id="c"></canvas><div id="flash"></div><div id="hudhint">Seret = pusing &middot; Roda tetikus = zum &middot; Klik objek yang bersinar untuk pilih</div></section>
+<aside class="panel">
+<h2 id="ctitle">Memuatkan...</h2>
+<div class="scorebar"><span>Markah</span><b id="score">100</b></div>
+<ol id="steps"></ol>
+<div id="prompt"><div id="stitle"></div><p id="q"></p><p id="hint" class="hint"></p></div>
+<div id="opts"></div>
+<div id="toast"></div>
+<div class="row"><label><input type="checkbox" id="hints" checked> Tunjuk petunjuk</label><button id="restart">Mula semula</button></div>
+</aside>
+</main>
+<div id="result" class="modal" hidden><div class="mbox"><h2>Amali Selesai</h2><div class="big" id="rscore">0</div><div class="grade" id="rgrade"></div><ul id="rlist"></ul><div class="acts"><button class="primary" id="rretry">Cuba lagi</button><a class="btn" href="index.html">Kembali ke portal</a></div></div></div>
+<script src="lib/babylon.js"></script>
+<script src="js/lab.js"></script>
+<script>
+var ok=['elektrik','aircond','automotif'],c=new URLSearchParams(location.search).get('c');
+if(ok.indexOf(c)<0)c='elektrik';
+var s=document.createElement('script');s.src='js/'+c+'.js';document.body.appendChild(s);
+</script>
+</body></html>
