@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Lab Twin – Model Viewer</title>
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">
+{ "imports": { "three": "/vendor/three.module.js", "three/addons/": "/vendor/" } }
+</script>
+</head>
+<body>
+<aside id="side">
+  <header>
+    <h1>Smart Lab Twin</h1>
+    <input id="search" type="search" placeholder="Cari model atau bahagian…" autocomplete="off">
+    <div class="toggle-row">
+      <button id="btn-grid" class="mode active">Senarai</button>
+      <button id="btn-gallery" class="mode">Galeri</button>
+    </div>
+  </header>
+  <nav id="list"></nav>
+</aside>
+
+<main id="stage">
+  <canvas id="c"></canvas>
+  <div id="gallery" hidden></div>
+  <div id="loading" hidden>Memuat…</div>
+
+  <section id="info" hidden>
+    <div class="title-row">
+      <h2 id="m-title"></h2>
+      <span id="m-no" class="badge"></span>
+    </div>
+    <p id="m-desc"></p>
+    <p id="m-stats" class="muted"></p>
+    <div class="tools">
+      <label><input type="checkbox" id="opt-wire"> Wireframe</label>
+      <label><input type="checkbox" id="opt-axes"> Paksi/pivot</label>
+      <label><input type="checkbox" id="opt-grid" checked> Grid</label>
+      <label><input type="checkbox" id="opt-rotate"> Putar auto</label>
+      <button id="btn-reset">Reset kamera</button>
+      <button id="btn-shot">Simpan PNG</button>
+    </div>
+  </section>
+
+  <section id="parts" hidden>
+    <h3>Bahagian <span id="p-count" class="muted"></span></h3>
+    <ul id="p-list"></ul>
+  </section>
+
+  <section id="joints" hidden>
+    <h3>Sendi (joints)</h3>
+    <div id="j-list"></div>
+    <button id="btn-animate">▶ Animasi semua</button>
+  </section>
+</main>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

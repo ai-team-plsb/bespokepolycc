@@ -1,0 +1,124 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="showroom_all">
+    <physics name="1ms" type="ignored"><max_step_size>0.001</max_step_size><real_time_factor>1</real_time_factor></physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <scene>
+      <ambient>0.55 0.58 0.62 1</ambient>
+      <background>0.53 0.74 0.92 1</background>
+      <shadows>true</shadows>
+      <grid>false</grid>
+      <sky>
+        <time>12</time>
+        <sunrise>7</sunrise>
+        <sunset>19.3</sunset>
+        <clouds><speed>3</speed><direction>0.8</direction><humidity>0.3</humidity><mean_size>0.5</mean_size></clouds>
+        <!-- Optional: replace with your 2k HDR/KTX cubemap -->
+        <!-- <cubemap_uri>file://media/sky_day_2k.ktx</cubemap_uri> -->
+      </sky>
+    </scene>
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 50 0 0 0</pose>
+      <diffuse>1 0.97 0.9 1</diffuse>
+      <specular>0.4 0.4 0.4 1</specular>
+      <direction>-0.4 0.3 -0.86</direction>
+    </light>
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision"><geometry><plane><normal>0 0 1</normal><size>200 200</size></plane></geometry></collision>
+        <visual name="visual"><geometry><plane><normal>0 0 1</normal><size>200 200</size></plane></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
+      </link>
+    </model>
+    <include><uri>model://env_bengkel_auto</uri><name>env_bengkel_auto</name><pose>-120 60 0 0 0 0</pose></include>
+    <include><uri>model://env_bengkel_elektrik</uri><name>env_bengkel_elektrik</name><pose>-75 60 0 0 0 0</pose></include>
+    <include><uri>model://env_rumah_luar</uri><name>env_rumah_luar</name><pose>-30 60 0 0 0 0</pose></include>
+    <include><uri>model://env_bilik</uri><name>env_bilik</name><pose>15 60 0 0 0 0</pose></include>
+    <include><uri>model://env_laman_solar</uri><name>env_laman_solar</name><pose>60 60 0 0 0 0</pose></include>
+    <include><uri>model://env_kereta_dalam</uri><name>env_kereta_dalam</name><pose>105 60 0 0 0 0</pose></include>
+    <include><uri>model://car_sedan</uri><name>car_sedan</name><pose>-18.0 0.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://car_interior</uri><name>car_interior</name><pose>-14.0 0.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://engine_4cyl</uri><name>engine_4cyl</name><pose>-10.0 0.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://engine_cutaway_4stroke</uri><name>engine_cutaway_4stroke</name><pose>-6.0 0.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://v8_block</uri><name>v8_block</name><pose>-2.0 0.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://crankshaft</uri><name>crankshaft</name><pose>2.0 0.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://piston_conrod</uri><name>piston_conrod</name><pose>6.0 0.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://engine_stand</uri><name>engine_stand</name><pose>10.0 0.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://car_battery</uri><name>car_battery</name><pose>14.0 0.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://wheel_assembly</uri><name>wheel_assembly</name><pose>18.0 0.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://tyre_worn</uri><name>tyre_worn</name><pose>-18.0 -4.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://lift_2post</uri><name>lift_2post</name><pose>-14.0 -4.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://trolley_jack</uri><name>trolley_jack</name><pose>-10.0 -4.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://jack_stand</uri><name>jack_stand</name><pose>-6.0 -4.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://engine_hoist</uri><name>engine_hoist</name><pose>-2.0 -4.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://wheel_chock</uri><name>wheel_chock</name><pose>2.0 -4.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://oil_drainer</uri><name>oil_drainer</name><pose>6.0 -4.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://oil_drum_used</uri><name>oil_drum_used</name><pose>10.0 -4.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://oil_bottle_5w30</uri><name>oil_bottle_5w30</name><pose>14.0 -4.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://oil_wrong_80w90</uri><name>oil_wrong_80w90</name><pose>18.0 -4.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://brake_fluid</uri><name>brake_fluid</name><pose>-18.0 -8.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://funnel</uri><name>funnel</name><pose>-14.0 -8.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://oil_filter_new</uri><name>oil_filter_new</name><pose>-10.0 -8.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://filter_wrench</uri><name>filter_wrench</name><pose>-6.0 -8.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://socket_wrench_17</uri><name>socket_wrench_17</name><pose>-2.0 -8.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://torque_wrench</uri><name>torque_wrench</name><pose>2.0 -8.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://cross_wrench</uri><name>cross_wrench</name><pose>6.0 -8.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://tyre_inflator</uri><name>tyre_inflator</name><pose>10.0 -8.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://nut_tray</uri><name>nut_tray</name><pose>14.0 -8.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://spark_plug_old</uri><name>spark_plug_old</name><pose>18.0 -8.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://spark_plug_new</uri><name>spark_plug_new</name><pose>-18.0 -12.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://spark_socket_set</uri><name>spark_socket_set</name><pose>-14.0 -12.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://feeler_gauge</uri><name>feeler_gauge</name><pose>-10.0 -12.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://jumper_cables</uri><name>jumper_cables</name><pose>-6.0 -12.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://toolbox</uri><name>toolbox</name><pose>-2.0 -12.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://plug_bs1363</uri><name>plug_bs1363</name><pose>2.0 -12.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://fuse_1a</uri><name>fuse_1a</name><pose>6.0 -12.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://fuse_5a</uri><name>fuse_5a</name><pose>10.0 -12.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://fuse_13a</uri><name>fuse_13a</name><pose>14.0 -12.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://cable_3core</uri><name>cable_3core</name><pose>18.0 -12.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://cable_drum</uri><name>cable_drum</name><pose>-18.0 -16.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://side_cutter</uri><name>side_cutter</name><pose>-14.0 -16.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://wire_stripper</uri><name>wire_stripper</name><pose>-10.0 -16.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://screwdriver</uri><name>screwdriver</name><pose>-6.0 -16.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://multimeter</uri><name>multimeter</name><pose>-2.0 -16.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://wall_socket_13a</uri><name>wall_socket_13a</name><pose>2.0 -16.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://db_box</uri><name>db_box</name><pose>6.0 -16.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://heater_1000w</uri><name>heater_1000w</name><pose>10.0 -16.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://wiring_board</uri><name>wiring_board</name><pose>14.0 -16.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://switch_1way</uri><name>switch_1way</name><pose>18.0 -16.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://ceiling_rose</uri><name>ceiling_rose</name><pose>-18.0 -20.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://bulb_led</uri><name>bulb_led</name><pose>-14.0 -20.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://generator_portable</uri><name>generator_portable</name><pose>-10.0 -20.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://changeover_switch</uri><name>changeover_switch</name><pose>-6.0 -20.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://house_db_main</uri><name>house_db_main</name><pose>-2.0 -20.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://meter_tnb</uri><name>meter_tnb</name><pose>2.0 -20.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://fuel_can</uri><name>fuel_can</name><pose>6.0 -20.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://pv_panel</uri><name>pv_panel</name><pose>10.0 -20.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://pv_mount</uri><name>pv_mount</name><pose>14.0 -20.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://dc_isolator</uri><name>dc_isolator</name><pose>18.0 -20.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://inverter</uri><name>inverter</name><pose>-18.0 -24.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://tree_shadow</uri><name>tree_shadow</name><pose>-14.0 -24.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://ac_outdoor</uri><name>ac_outdoor</name><pose>-10.0 -24.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://ac_outdoor_1hp</uri><name>ac_outdoor_1hp</name><pose>-6.0 -24.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://ac_outdoor_multi</uri><name>ac_outdoor_multi</name><pose>-2.0 -24.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://ac_rooftop</uri><name>ac_rooftop</name><pose>2.0 -24.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://ac_indoor</uri><name>ac_indoor</name><pose>6.0 -24.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://filter_dirty</uri><name>filter_dirty</name><pose>10.0 -24.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://filter_clean</uri><name>filter_clean</name><pose>14.0 -24.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://manifold_gauge</uri><name>manifold_gauge</name><pose>18.0 -24.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://hose_coupler</uri><name>hose_coupler</name><pose>-18.0 -28.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://r410a_cylinder</uri><name>r410a_cylinder</name><pose>-14.0 -28.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://isolator_switch</uri><name>isolator_switch</name><pose>-10.0 -28.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://remote_ac</uri><name>remote_ac</name><pose>-6.0 -28.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://ppe_set</uri><name>ppe_set</name><pose>-2.0 -28.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://wall_bracket</uri><name>wall_bracket</name><pose>2.0 -28.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://copper_pipe_set</uri><name>copper_pipe_set</name><pose>6.0 -28.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://vacuum_pump</uri><name>vacuum_pump</name><pose>10.0 -28.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://sink</uri><name>sink</name><pose>14.0 -28.0 0 0 0 0</pose><static>true</static></include>
+    <include><uri>model://brush_coil_cleaner</uri><name>brush_coil_cleaner</name><pose>18.0 -28.0 0 0 0 0</pose><static>true</static></include>
+  </world>
+</sdf>
