@@ -8,7 +8,7 @@
   var cam = new BABYLON.ArcRotateCamera('cam', -Math.PI / 2, 1.2, 7.9, new BABYLON.Vector3(0, 1.2, 0.5), sc);
   cam.lowerAlphaLimit = -Math.PI / 2 - 0.45; cam.upperAlphaLimit = -Math.PI / 2 + 0.45;
   cam.lowerBetaLimit = 0.9; cam.upperBetaLimit = 1.35;
-  cam.lowerRadiusLimit = 4.6; cam.upperRadiusLimit = 9; cam.wheelPrecision = 60;
+  cam.lowerRadiusLimit = 2.2; cam.upperRadiusLimit = 9; cam.wheelPrecision = 60;
   cam.fov = 0.6; cam.attachControl(cv, true);
   var hem = new BABYLON.HemisphericLight('h', new BABYLON.Vector3(0, 1, -0.3), sc);
   hem.intensity = 0.75; hem.groundColor = new BABYLON.Color3(0.45, 0.42, 0.4);
@@ -68,9 +68,9 @@
   // Tables. Each item opens its own module (main or sub-course).
   var COURSES = [
     { id: 'elektrik', x: -3.05, name: 'Elektrik', col: '#f0b400', items: [
-      { t: 'elektrik', n: 'Plag 3-pin', file: 'v_plug_bs1363.glb', size: 0.42, dx: -0.6, dz: 0.05, ry: 0.5, hide: ['cover', 'cover_screw'] },
-      { t: 'suis', n: 'Litar suis lampu', file: 'v_switch_1way.glb', size: 0.28, dx: 0.0, dz: 0.15, ry: 0 },
-      { t: 'solar', n: 'Solar PV', file: 'v_pv_panel.glb', size: 0.75, dx: 0.6, dz: 0.15, ry: 0.2 },
+      { t: 'elektrik', n: 'Plag 3-pin', file: 'v_plug_bs1363.glb', dx: -0.35, dz: -0.1, ry: 0.5, hide: ['cover', 'cover_screw'] },
+      { t: 'suis', n: 'Litar suis lampu', file: 'v_switch_1way.glb', dx: 0.45, dz: 0.1, ry: 0 },
+      { t: 'solar', n: 'Solar PV', file: 'v_pv_panel.glb', dx: -0.85, dz: 1.75, rx: -1.31, ry: 0.55, floor: true },
       { t: 'penjana', n: 'Penjana', file: 'v_generator_portable.glb', size: 0.6, dx: 0.1, dz: -0.85, ry: 0.4, floor: true }] },
     { id: 'aircond', x: 0, name: 'Aircond', col: '#2a9ad8', items: [
       { t: 'aircond', n: 'Tambah gas', file: 'v_ac_indoor.glb', size: 1.3, ry: Math.PI, wall: true },
@@ -80,11 +80,11 @@
       { t: 'unit', n: 'Unit luar', file: 'v_ac_outdoor_1hp.glb', size: 0.65, dx: 0.6, dz: -0.85, ry: 0, floor: true }] },
     { id: 'automotif', x: 3.05, name: 'Automotif', col: '#e2572f', items: [
       { t: 'automotif', n: 'Tukar minyak', file: 'v_oil_bottle_5w30.glb', size: 0.28, dx: -0.75, dz: 0.1, ry: 0.3 },
-      { t: 'busi', n: 'Palam pencucuh', file: 'v_spark_plug_new.glb', size: 0.16, dx: -0.45, dz: -0.3, ry: 0 },
+      { t: 'busi', n: 'Palam pencucuh', file: 'v_spark_plug_new.glb', dx: -0.45, dz: -0.25, ry: 0 },
       { t: 'bateri', n: 'Bateri', file: 'v_car_battery.glb', size: 0.36, dx: -0.05, dz: 0.1, ry: 0.2 },
       { t: 'enjin', n: 'Rombak enjin', file: 'v_engine_4cyl.glb', size: 0.62, dx: 0.55, dz: 0.1, ry: -0.6 },
-      { t: 'tayar', n: 'Tukar tayar', file: 'v_wheel_assembly.glb', size: 0.55, dx: -0.5, dz: -0.85, ry: 0.5, floor: true },
-      { t: 'dashboard', n: 'Papan pemuka', file: 'v_car_interior.glb', size: 0.6, dx: 0.4, dz: -0.85, ry: Math.PI, floor: true }] }
+      { t: 'tayar', n: 'Tukar tayar', file: 'v_wheel_assembly.glb', dx: -0.55, dz: -0.9, ry: 0.5, floor: true },
+      { t: 'dashboard', n: 'Papan pemuka', file: 'v_car_interior.glb', dx: 0.45, dz: -1.35, ry: Math.PI, floor: true }] }
   ];
   var TOP = 0.8, Z = 0.55, TW = 2.0, TD = 1.0;
   function load(c, it) {
@@ -96,14 +96,17 @@
         if (m.getTotalVertices && m.getTotalVertices() > 0) { sg.addShadowCaster(m); m.receiveShadows = true; m.metadata = { item: it }; it.meshes.push(m); }
       });
       var piv = new BABYLON.TransformNode('piv_' + it.file, sc); root.parent = piv;
-      piv.rotation.set(0, it.ry || 0, 0);
-      var bb = root.getHierarchyBoundingVectors(true), ext = bb.max.subtract(bb.min);
-      piv.scaling.setAll(it.size / Math.max(ext.x, ext.z, it.wall ? 0 : ext.y));
-      bb = root.getHierarchyBoundingVectors(true);
+      // Real-life size: generated models are in metres, so no scaling.
+      piv.rotation.set(it.rx || 0, it.ry || 0, 0);
+      var bb = root.getHierarchyBoundingVectors(true);
       var ctr = bb.min.add(bb.max).scale(0.5), x = c.x + (it.dx || 0), z = Z + (it.dz || 0), base = it.floor ? 0.005 : TOP + 0.01;
       if (it.wall) piv.position.set(x - ctr.x, 2.05 - ctr.y, 2.95 - bb.max.z);
       else piv.position.set(x - ctr.x, base - bb.min.y, z - ctr.z);
       bb = root.getHierarchyBoundingVectors(true);
+      // Invisible click area so small real-size items (plug, spark plug) are easy to press
+      var ext = bb.max.subtract(bb.min), hc = bb.min.add(bb.max).scale(0.5);
+      var hit = BABYLON.MeshBuilder.CreateBox('hit_' + it.file, { width: Math.max(ext.x, 0.3), height: Math.max(ext.y, 0.3), depth: Math.max(ext.z, 0.3) }, sc);
+      hit.position.copyFrom(hc); hit.visibility = 0; hit.metadata = { item: it }; hit.setParent(piv); it.meshes.push(hit);
       // Small name tag above the item
       if (!it.wall) {
         var tag = textPlane('tag_' + it.file, 0.46, 0.11, [{ t: it.n, s: 260, b: 1 }], 'rgba(255,255,255,0.95)', '#1d3557', x, bb.max.y + 0.1, z);
@@ -119,21 +122,48 @@
       grp.push(box('leg_' + c.id + k, 0.06, TOP - 0.06, 0.06, c.x + o[0] * (TW / 2 - 0.08), (TOP - 0.06) / 2, Z + o[1] * (TD / 2 - 0.08), legM, true));
     });
     grp.push(box('str_' + c.id, TW, 0.08, 0.02, c.x, TOP - 0.1, Z - TD / 2 - 0.01, pm('c_' + c.id, c.col, 0.5)));
-    var sign = textPlane('sign_' + c.id, 1.5, 0.36, [{ t: c.name, s: 200, b: 1 }, { t: 'Tekan alat untuk pilih modul', s: 95 }], c.col, '#ffffff', c.x, 1.95, Z + 0.45);
+    var sign = textPlane('sign_' + c.id, 1.5, 0.36, [{ t: c.name, s: 200, b: 1 }, { t: 'Tekan alat untuk pilih modul', s: 95 }], c.col, '#ffffff', c.x, 2.4, Z + 0.45);
     sign.billboardMode = BABYLON.Mesh.BILLBOARDMODE_Y;
     if (c.id === 'aircond') { sign.dispose(); sign = textPlane('sign_' + c.id, 1.5, 0.36, [{ t: 'Aircond', s: 200, b: 1 }, { t: 'Tekan unit dinding: tambah gas', s: 95 }], c.col, '#ffffff', c.x, 1.45, 2.85); }
     grp.push(sign);
     grp.forEach(function (m) { m.metadata = { item: main }; });
+    c.group = grp;
     c.items.forEach(function (it) { load(c, it); });
   });
 
-  var hover = null;
+  // Two steps: 1) pick a course (camera zooms to its table), 2) pick a tool to open the practical.
+  var focus = null, hint = document.getElementById('lhint'), back = document.getElementById('lback');
+  var HOME = { a: cam.alpha, b: cam.beta, r: cam.radius, t: cam.target.clone() }, fly = null;
+  function flyTo(a, b, r, t) {
+    fly = { k: 0, a0: cam.alpha, b0: cam.beta, r0: cam.radius, t0: cam.target.clone(), a: a, b: b, r: r, t: t };
+  }
+  function setFocus(c) {
+    focus = c; setHover(null);
+    if (c) {
+      flyTo(-Math.PI / 2, 1.1, 2.9, new BABYLON.Vector3(c.x, c.id === 'aircond' ? 1.05 : 0.85, Z - 0.25));
+      hint.textContent = 'Langkah 2: ' + c.name + ' - tekan alat untuk masuk amali';
+      back.style.display = 'block';
+    } else {
+      flyTo(HOME.a, HOME.b, HOME.r, HOME.t.clone());
+      hint.textContent = 'Langkah 1: tekan meja kursus yang anda mahu';
+      back.style.display = 'none';
+    }
+  }
+  back.onclick = function () { setFocus(null); };
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && focus) setFocus(null); });
+
+  var hover = null, hoverMeshes = [];
   function setHover(it) {
-    if (hover === it) return;
-    if (hover) hover.meshes.forEach(function (m) { hl.removeMesh(m); });
-    hover = it;
-    if (it) it.meshes.forEach(function (m) { if (m.isEnabled() && !/^tag_/.test(m.name)) hl.addMesh(m, BABYLON.Color3.FromHexString(it.col)); });
-    cv.style.cursor = it ? 'pointer' : 'default';
+    // Overview: a hover marks the whole course. Focused: a hover marks one tool.
+    var key = it ? (focus === it.c ? it : it.c) : null;
+    if (hover === key) return;
+    hoverMeshes.forEach(function (m) { hl.removeMesh(m); });
+    hover = key; hoverMeshes = [];
+    if (key) {
+      var ms = key.items ? key.group.concat.apply(key.group.slice(), key.items.map(function (x) { return x.meshes; })) : key.meshes;
+      ms.forEach(function (m) { if (m.isEnabled() && !/^(tag|hit)_/.test(m.name)) { hl.addMesh(m, BABYLON.Color3.FromHexString(it.col)); hoverMeshes.push(m); } });
+    }
+    cv.style.cursor = key ? 'pointer' : 'default';
   }
   function pickC(x, y) {
     var p = sc.pick(x, y, function (m) { return m.metadata && m.metadata.item && m.isEnabled(); });
@@ -143,17 +173,20 @@
     var it = pickC(sc.pointerX, sc.pointerY);
     if (pi.type === BABYLON.PointerEventTypes.POINTERMOVE) {
       setHover(it);
-      if (it) { tip.style.display = 'block'; tip.textContent = it.c.name + ': ' + it.n; tip.style.left = (sc.pointerX + 14) + 'px'; tip.style.top = (sc.pointerY + 10) + 'px'; }
+      if (it) { tip.style.display = 'block'; tip.textContent = focus === it.c ? 'Masuk amali: ' + it.n : 'Pilih kursus: ' + it.c.name; tip.style.left = (sc.pointerX + 14) + 'px'; tip.style.top = (sc.pointerY + 10) + 'px'; }
       else tip.style.display = 'none';
     } else if (pi.type === BABYLON.PointerEventTypes.POINTERTAP && it) {
-      location.href = 'course.html?c=' + it.t;
+      if (focus === it.c) location.href = 'course.html?c=' + it.t;
+      else setFocus(it.c);
     }
   });
-  window.LOBBY = { scene: sc, courses: COURSES, pick: pickC };
+  window.LOBBY = { scene: sc, courses: COURSES, pick: pickC, focus: setFocus };
+  var fq = /[?&]focus=(\w+)/.exec(location.search);
+  if (fq) COURSES.forEach(function (c) { if (c.id === fq[1]) setFocus(c); });
   if (/lobbytest/.test(location.search)) setTimeout(function () {
     COURSES.forEach(function (c) {
       c.items.forEach(function (it) {
-        var m = it.meshes.filter(function (q) { return q.isEnabled() && !/^tag_/.test(q.name); })[0];
+        var m = it.meshes.filter(function (q) { return q.isEnabled() && !/^(tag|hit)_/.test(q.name); })[0];
         if (!m) { console.log('LOBBYTEST ' + it.file + ' NOTLOADED'); return; }
         var p = BABYLON.Vector3.Project(m.getBoundingInfo().boundingBox.centerWorld, BABYLON.Matrix.Identity(), sc.getTransformMatrix(), cam.viewport.toGlobal(eng.getRenderWidth(), eng.getRenderHeight()));
         var got = pickC(p.x, p.y);
@@ -165,6 +198,14 @@
   var t0 = performance.now();
   sc.onBeforeRenderObservable.add(function () {
     var t = (performance.now() - t0) / 1000;
+    if (fly) {
+      fly.k = Math.min(1, fly.k + eng.getDeltaTime() / 900);
+      var e = fly.k < 0.5 ? 2 * fly.k * fly.k : 1 - Math.pow(-2 * fly.k + 2, 2) / 2;
+      cam.alpha = fly.a0 + (fly.a - fly.a0) * e; cam.beta = fly.b0 + (fly.b - fly.b0) * e;
+      cam.radius = fly.r0 + (fly.r - fly.r0) * e;
+      cam.target.copyFrom(BABYLON.Vector3.Lerp(fly.t0, fly.t, e));
+      if (fly.k >= 1) fly = null;
+    }
     COURSES.forEach(function (c) {
       c.items.forEach(function (it, i) {
         if (!it.piv) return;
@@ -176,6 +217,8 @@
   });
   eng.runRenderLoop(function () { sc.render(); });
   window.addEventListener('resize', function () { eng.resize(); });
+  // Scroll over the 3D room zooms only; it must never scroll the page down to the cards.
+  cv.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
   // Full screen toggle
   var box3d = document.getElementById('lobby'), fsb = document.getElementById('lfs');
   if (fsb) {
