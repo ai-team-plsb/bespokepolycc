@@ -5,10 +5,10 @@
   var eng = new BABYLON.Engine(cv, true, { preserveDrawingBuffer: true, stencil: true });
   var sc = new BABYLON.Scene(eng);
   sc.clearColor = new BABYLON.Color4(0.87, 0.91, 0.96, 1);
-  var cam = new BABYLON.ArcRotateCamera('cam', -Math.PI / 2, 1.22, 6.6, new BABYLON.Vector3(0, 1.35, 0.8), sc);
+  var cam = new BABYLON.ArcRotateCamera('cam', -Math.PI / 2, 1.2, 7.9, new BABYLON.Vector3(0, 1.2, 0.5), sc);
   cam.lowerAlphaLimit = -Math.PI / 2 - 0.45; cam.upperAlphaLimit = -Math.PI / 2 + 0.45;
   cam.lowerBetaLimit = 0.9; cam.upperBetaLimit = 1.35;
-  cam.lowerRadiusLimit = 4.6; cam.upperRadiusLimit = 7.5; cam.wheelPrecision = 60;
+  cam.lowerRadiusLimit = 4.6; cam.upperRadiusLimit = 9; cam.wheelPrecision = 60;
   cam.fov = 0.6; cam.attachControl(cv, true);
   var hem = new BABYLON.HemisphericLight('h', new BABYLON.Vector3(0, 1, -0.3), sc);
   hem.intensity = 0.75; hem.groundColor = new BABYLON.Color3(0.45, 0.42, 0.4);
@@ -65,90 +65,112 @@
     box('winF' + s, 0.07, 1.2, 0.06, s * 4.44, 1.9, 1.5, legM); box('winF2' + s, 0.07, 1.2, 0.06, s * 4.44, 1.9, -0.3, legM);
   });
 
-  // Tables
+  // Tables. Each item opens its own module (main or sub-course).
   var COURSES = [
-    { id: 'elektrik', x: -2.5, name: 'Elektrik', sub: 'Pasang plag 3-pin', col: '#f0b400', file: 'v_plug_bs1363.glb', size: 0.6, hide: ['cover', 'cover_screw'], ry: 0.5 },
-    { id: 'aircond', x: 0, name: 'Aircond', sub: 'Semak dan tambah gas', col: '#2a9ad8', file: 'v_ac_indoor.glb', size: 1.4, wall: true, ry: Math.PI,
-      extra: { file: 'v_remote_ac.glb', size: 0.45, ry: 0.3 } },
-    { id: 'automotif', x: 2.5, name: 'Automotif', sub: 'Tukar minyak enjin', col: '#e2572f', file: 'v_engine_4cyl.glb', size: 1.0, ry: -0.6 }
+    { id: 'elektrik', x: -3.05, name: 'Elektrik', col: '#f0b400', items: [
+      { t: 'elektrik', n: 'Plag 3-pin', file: 'v_plug_bs1363.glb', size: 0.42, dx: -0.6, dz: 0.05, ry: 0.5, hide: ['cover', 'cover_screw'] },
+      { t: 'suis', n: 'Litar suis lampu', file: 'v_switch_1way.glb', size: 0.28, dx: 0.0, dz: 0.15, ry: 0 },
+      { t: 'solar', n: 'Solar PV', file: 'v_pv_panel.glb', size: 0.75, dx: 0.6, dz: 0.15, ry: 0.2 },
+      { t: 'penjana', n: 'Penjana', file: 'v_generator_portable.glb', size: 0.6, dx: 0.1, dz: -0.85, ry: 0.4, floor: true }] },
+    { id: 'aircond', x: 0, name: 'Aircond', col: '#2a9ad8', items: [
+      { t: 'aircond', n: 'Tambah gas', file: 'v_ac_indoor.glb', size: 1.3, ry: Math.PI, wall: true },
+      { t: 'aircond', n: 'Tolok manifold', file: 'v_manifold_gauge.glb', size: 0.45, dx: -0.55, dz: 0.05, ry: 0 },
+      { t: 'aircond', n: 'Remote', file: 'v_remote_ac.glb', size: 0.2, dx: -0.05, dz: -0.15, ry: 0.3 },
+      { t: 'filter', n: 'Servis penapis', file: 'v_filter_dirty.glb', size: 0.45, dx: 0.5, dz: 0.1, ry: 0 },
+      { t: 'unit', n: 'Unit luar', file: 'v_ac_outdoor_1hp.glb', size: 0.65, dx: 0.6, dz: -0.85, ry: 0, floor: true }] },
+    { id: 'automotif', x: 3.05, name: 'Automotif', col: '#e2572f', items: [
+      { t: 'automotif', n: 'Tukar minyak', file: 'v_oil_bottle_5w30.glb', size: 0.28, dx: -0.75, dz: 0.1, ry: 0.3 },
+      { t: 'busi', n: 'Palam pencucuh', file: 'v_spark_plug_new.glb', size: 0.16, dx: -0.45, dz: -0.3, ry: 0 },
+      { t: 'bateri', n: 'Bateri', file: 'v_car_battery.glb', size: 0.36, dx: -0.05, dz: 0.1, ry: 0.2 },
+      { t: 'enjin', n: 'Rombak enjin', file: 'v_engine_4cyl.glb', size: 0.62, dx: 0.55, dz: 0.1, ry: -0.6 },
+      { t: 'tayar', n: 'Tukar tayar', file: 'v_wheel_assembly.glb', size: 0.55, dx: -0.5, dz: -0.85, ry: 0.5, floor: true },
+      { t: 'dashboard', n: 'Papan pemuka', file: 'v_car_interior.glb', size: 0.6, dx: 0.4, dz: -0.85, ry: Math.PI, floor: true }] }
   ];
-  COURSES.forEach(function (c) { c.pivs = []; });
-  var TOP = 0.8, Z = 0.55;
-  function load(c, spec, wall) {
-    BABYLON.SceneLoader.ImportMeshAsync('', 'models/', spec.file, sc).then(function (r) {
+  var TOP = 0.8, Z = 0.55, TW = 2.0, TD = 1.0;
+  function load(c, it) {
+    it.c = c; it.meshes = []; it.col = c.col;
+    BABYLON.SceneLoader.ImportMeshAsync('', 'models/', it.file, sc).then(function (r) {
       var root = r.meshes[0];
       r.meshes.forEach(function (m) {
-        if (spec.hide && spec.hide.indexOf(m.name) >= 0) m.setEnabled(false);
-        if (m.getTotalVertices && m.getTotalVertices() > 0) { sg.addShadowCaster(m); m.receiveShadows = true; m.metadata = { course: c }; c.meshes.push(m); }
+        if (it.hide && it.hide.indexOf(m.name) >= 0) m.setEnabled(false);
+        if (m.getTotalVertices && m.getTotalVertices() > 0) { sg.addShadowCaster(m); m.receiveShadows = true; m.metadata = { item: it }; it.meshes.push(m); }
       });
-      var piv = new BABYLON.TransformNode('piv_' + spec.file, sc); root.parent = piv;
-      piv.rotation.set(spec.rx || 0, spec.ry || 0, 0);
+      var piv = new BABYLON.TransformNode('piv_' + it.file, sc); root.parent = piv;
+      piv.rotation.set(0, it.ry || 0, 0);
       var bb = root.getHierarchyBoundingVectors(true), ext = bb.max.subtract(bb.min);
-      piv.scaling.setAll(spec.size / Math.max(ext.x, ext.z, wall ? 0 : ext.y));
+      piv.scaling.setAll(it.size / Math.max(ext.x, ext.z, it.wall ? 0 : ext.y));
       bb = root.getHierarchyBoundingVectors(true);
-      var ctr = bb.min.add(bb.max).scale(0.5), x = c.x + (spec.dx || 0), z = Z + (spec.dz || 0);
-      if (wall) piv.position.set(x - ctr.x, 2.05 - ctr.y, 2.95 - bb.max.z);
-      else piv.position.set(x - ctr.x, TOP + 0.01 - bb.min.y, z - ctr.z);
-      if (!wall) c.pivs.push({ n: piv, y: piv.position.y, ry: piv.rotation.y });
-    }).catch(function (e) { console.warn('lobby model', spec.file, e); });
+      var ctr = bb.min.add(bb.max).scale(0.5), x = c.x + (it.dx || 0), z = Z + (it.dz || 0), base = it.floor ? 0.005 : TOP + 0.01;
+      if (it.wall) piv.position.set(x - ctr.x, 2.05 - ctr.y, 2.95 - bb.max.z);
+      else piv.position.set(x - ctr.x, base - bb.min.y, z - ctr.z);
+      bb = root.getHierarchyBoundingVectors(true);
+      // Small name tag above the item
+      if (!it.wall) {
+        var tag = textPlane('tag_' + it.file, 0.46, 0.11, [{ t: it.n, s: 260, b: 1 }], 'rgba(255,255,255,0.95)', '#1d3557', x, bb.max.y + 0.1, z);
+        tag.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; tag.metadata = { item: it }; it.meshes.push(tag);
+      }
+      if (!it.wall) { it.piv = piv; it.y = piv.position.y; it.ry0 = piv.rotation.y; }
+    }).catch(function (e) { console.warn('lobby model', it.file, e); });
   }
   COURSES.forEach(function (c) {
-    var grp = [];
-    var top = box('top_' + c.id, 1.7, 0.06, 0.95, c.x, TOP - 0.03, Z, woodM, true); grp.push(top);
-    [[-0.78, -0.4], [0.78, -0.4], [-0.78, 0.4], [0.78, 0.4]].forEach(function (o, k) {
-      grp.push(box('leg_' + c.id + k, 0.06, TOP - 0.06, 0.06, c.x + o[0], (TOP - 0.06) / 2, Z + o[1], legM, true));
+    var main = c.items[0], grp = [];
+    grp.push(box('top_' + c.id, TW, 0.06, TD, c.x, TOP - 0.03, Z, woodM, true));
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (o, k) {
+      grp.push(box('leg_' + c.id + k, 0.06, TOP - 0.06, 0.06, c.x + o[0] * (TW / 2 - 0.08), (TOP - 0.06) / 2, Z + o[1] * (TD / 2 - 0.08), legM, true));
     });
-    var stripe = box('str_' + c.id, 1.7, 0.08, 0.02, c.x, TOP - 0.1, Z - 0.48, pm('c_' + c.id, c.col, 0.5)); grp.push(stripe);
-    var sign = textPlane('sign_' + c.id, 1.6, 0.42, [{ t: c.name, s: 190, b: 1 }, { t: c.sub, s: 120 }], c.col, '#ffffff', c.x, c.wall ? 1.55 : 1.75, c.wall ? 2.7 : Z + 0.3);
-    if (!c.wall) sign.billboardMode = BABYLON.Mesh.BILLBOARDMODE_Y;
+    grp.push(box('str_' + c.id, TW, 0.08, 0.02, c.x, TOP - 0.1, Z - TD / 2 - 0.01, pm('c_' + c.id, c.col, 0.5)));
+    var sign = textPlane('sign_' + c.id, 1.5, 0.36, [{ t: c.name, s: 200, b: 1 }, { t: 'Tekan alat untuk pilih modul', s: 95 }], c.col, '#ffffff', c.x, 1.95, Z + 0.45);
+    sign.billboardMode = BABYLON.Mesh.BILLBOARDMODE_Y;
+    if (c.id === 'aircond') { sign.dispose(); sign = textPlane('sign_' + c.id, 1.5, 0.36, [{ t: 'Aircond', s: 200, b: 1 }, { t: 'Tekan unit dinding: tambah gas', s: 95 }], c.col, '#ffffff', c.x, 1.45, 2.85); }
     grp.push(sign);
-    c.meshes = grp;
-    grp.forEach(function (m) { m.metadata = { course: c }; });
-    load(c, c, !!c.wall);
-    if (c.extra) load(c, c.extra, false);
+    grp.forEach(function (m) { m.metadata = { item: main }; });
+    c.items.forEach(function (it) { load(c, it); });
   });
 
   var hover = null;
-  function setHover(c) {
-    if (hover === c) return;
-    if (hover) hover.meshes.forEach(function (m) { if (m instanceof BABYLON.Mesh) hl.removeMesh(m); });
-    hover = c;
-    if (c) c.meshes.forEach(function (m) { if (m instanceof BABYLON.Mesh && m.isEnabled()) hl.addMesh(m, BABYLON.Color3.FromHexString(c.col)); });
-    cv.style.cursor = c ? 'pointer' : 'default';
+  function setHover(it) {
+    if (hover === it) return;
+    if (hover) hover.meshes.forEach(function (m) { hl.removeMesh(m); });
+    hover = it;
+    if (it) it.meshes.forEach(function (m) { if (m.isEnabled() && !/^tag_/.test(m.name)) hl.addMesh(m, BABYLON.Color3.FromHexString(it.col)); });
+    cv.style.cursor = it ? 'pointer' : 'default';
   }
   function pickC(x, y) {
-    var p = sc.pick(x, y, function (m) { return m.metadata && m.metadata.course && m.isEnabled(); });
-    return p && p.hit ? p.pickedMesh.metadata.course : null;
+    var p = sc.pick(x, y, function (m) { return m.metadata && m.metadata.item && m.isEnabled(); });
+    return p && p.hit ? p.pickedMesh.metadata.item : null;
   }
   sc.onPointerObservable.add(function (pi) {
-    var c = pickC(sc.pointerX, sc.pointerY);
+    var it = pickC(sc.pointerX, sc.pointerY);
     if (pi.type === BABYLON.PointerEventTypes.POINTERMOVE) {
-      setHover(c);
-      if (c) { tip.style.display = 'block'; tip.textContent = 'Masuk: ' + c.name; tip.style.left = (sc.pointerX + 14) + 'px'; tip.style.top = (sc.pointerY + 10) + 'px'; }
+      setHover(it);
+      if (it) { tip.style.display = 'block'; tip.textContent = it.c.name + ': ' + it.n; tip.style.left = (sc.pointerX + 14) + 'px'; tip.style.top = (sc.pointerY + 10) + 'px'; }
       else tip.style.display = 'none';
-    } else if (pi.type === BABYLON.PointerEventTypes.POINTERTAP && c) {
-      location.href = 'course.html?c=' + c.id;
+    } else if (pi.type === BABYLON.PointerEventTypes.POINTERTAP && it) {
+      location.href = 'course.html?c=' + it.t;
     }
   });
   window.LOBBY = { scene: sc, courses: COURSES, pick: pickC };
   if (/lobbytest/.test(location.search)) setTimeout(function () {
     COURSES.forEach(function (c) {
-      c.meshes.filter(function (m) { return m.name.indexOf('_') < 0 || /v_|piv/.test(m.parent && m.parent.name || '') || m.getTotalVertices() > 0 && !/^(top|leg|str|sign)_/.test(m.name); }).slice(0, 3).forEach(function (m) {
+      c.items.forEach(function (it) {
+        var m = it.meshes.filter(function (q) { return q.isEnabled() && !/^tag_/.test(q.name); })[0];
+        if (!m) { console.log('LOBBYTEST ' + it.file + ' NOTLOADED'); return; }
         var p = BABYLON.Vector3.Project(m.getBoundingInfo().boundingBox.centerWorld, BABYLON.Matrix.Identity(), sc.getTransformMatrix(), cam.viewport.toGlobal(eng.getRenderWidth(), eng.getRenderHeight()));
         var got = pickC(p.x, p.y);
-        console.log('LOBBYTEST ' + c.id + ' ' + m.name + ' -> ' + (got ? got.id : 'NONE'));
+        console.log('LOBBYTEST ' + it.file + ' want ' + it.t + ' got ' + (got ? got.t + (got === it ? ' OK' : ' OTHER') : 'NONE'));
       });
     });
-  }, 8000);
+  }, 9000);
 
   var t0 = performance.now();
   sc.onBeforeRenderObservable.add(function () {
     var t = (performance.now() - t0) / 1000;
-    COURSES.forEach(function (c, i) {
-      var h = hover === c ? 1 : 0;
-      c.pivs.forEach(function (p) {
-        p.n.position.y = p.y + (h ? 0.04 + 0.015 * Math.sin(t * 4) : 0);
-        p.n.rotation.y = p.ry + (h ? Math.sin(t * 1.5) * 0.25 : Math.sin(t * 0.5 + i) * 0.08);
+    COURSES.forEach(function (c) {
+      c.items.forEach(function (it, i) {
+        if (!it.piv) return;
+        var h = hover === it;
+        it.piv.position.y = it.y + (h ? 0.05 + 0.015 * Math.sin(t * 4) : 0);
+        it.piv.rotation.y = it.ry0 + (h ? Math.sin(t * 1.5) * 0.3 : 0);
       });
     });
   });
