@@ -154,4 +154,21 @@
   });
   eng.runRenderLoop(function () { sc.render(); });
   window.addEventListener('resize', function () { eng.resize(); });
+  // Full screen toggle
+  var box3d = document.getElementById('lobby'), fsb = document.getElementById('lfs');
+  if (fsb) {
+    fsb.onclick = function () {
+      var fe = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fe) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else (box3d.requestFullscreen || box3d.webkitRequestFullscreen).call(box3d);
+    };
+    var onFs = function () {
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      box3d.style.height = on ? '100vh' : 'calc(100vh - 54px)';
+      fsb.innerHTML = on ? '&#x2715; Keluar skrin penuh' : '&#x26F6; Skrin penuh';
+      setTimeout(function () { eng.resize(); }, 50);
+    };
+    document.addEventListener('fullscreenchange', onFs);
+    document.addEventListener('webkitfullscreenchange', onFs);
+  }
 })();

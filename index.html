@@ -3,15 +3,16 @@
 <title>POLYCC e-Latih - Amali 3D</title><link rel="stylesheet" href="css/style.css"></head>
 <body>
 <header class="top"><div class="brand">POLYCC <b>e-Latih</b></div><div class="sp"></div><div class="who">Pelajar Demo</div></header>
-<div class="wrap">
-<section class="hero"><div><h1>Belajar dengan tangan, dalam 3D</h1><p>Praktis kerja bengkel dalam pelayar. Pilih alat, buat langkah, dan lihat akibatnya. Salah pun tak apa, tiada sesiapa yang cedera.</p></div>
-<div class="stats"><div class="stat"><b>3</b><span>Kursus</span></div><div class="stat"><b>13</b><span>Modul amali</span></div><div class="stat"><b id="sdone">0</b><span>Selesai</span></div><div class="stat"><b id="sbest">-</b><span>Markah terbaik</span></div></div></section>
-<h2 class="sec">Kelas Amali 3D</h2>
-<div id="lobby" style="position:relative;height:440px;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(30,80,160,.15);background:#dfe9f5">
+<div id="lobby" style="position:relative;height:calc(100vh - 54px);overflow:hidden;background:#dfe9f5">
 <canvas id="lc" style="width:100%;height:100%;display:block;outline:none;touch-action:none"></canvas>
 <div style="position:absolute;left:14px;top:12px;background:rgba(255,255,255,.92);padding:6px 12px;border-radius:10px;font-size:14px;color:#1d3557">Tekan objek di atas meja untuk masuk kursus</div>
+<button id="lfs" style="position:absolute;right:14px;top:12px;background:#1f5fc9;color:#fff;border:0;padding:8px 14px;border-radius:10px;font-size:14px;cursor:pointer">&#x26F6; Skrin penuh</button>
 <div id="ltip" style="position:absolute;display:none;pointer-events:none;background:#1f5fc9;color:#fff;padding:6px 10px;border-radius:8px;font-size:13px;white-space:nowrap"></div>
+<a href="#kursus" style="position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(255,255,255,.95);color:#1f5fc9;padding:8px 16px;border-radius:20px;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.12)">Senarai kursus &#x2193;</a>
 </div>
+<div class="wrap" id="kursus">
+<section class="hero"><div><h1>Belajar dengan tangan, dalam 3D</h1><p>Praktis kerja bengkel dalam pelayar. Pilih alat, buat langkah, dan lihat akibatnya. Salah pun tak apa, tiada sesiapa yang cedera.</p></div>
+<div class="stats"><div class="stat"><b>3</b><span>Kursus</span></div><div class="stat"><b>13</b><span>Modul amali</span></div><div class="stat"><b id="sdone">0</b><span>Selesai</span></div><div class="stat"><b id="sbest">-</b><span>Markah terbaik</span></div></div></section>
 <h2 class="sec">Kursus Amali 3D</h2>
 <div class="cards" id="cards"></div>
 <div class="note">Demo prototaip. Modul Teori dan Kuiz ditunjukkan sebagai reka bentuk portal. Amali 3D berfungsi sepenuhnya. Kursus dan langkah akan disahkan bersama pensyarah JPPKK dan disesuaikan dengan kurikulum.</div>
