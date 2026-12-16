@@ -56,10 +56,8 @@
     return { min: mn, max: mx };
   }
 
-  // ---------- Rooms: electrical lab (left), vehicle workshop (centre), aircond room (right) ----------
-  // All three back walls line up: inner face at z = WZ - 0.24.
-  var SX = 1.75, SZ = 1.8, WZ = 5 * SZ, WF = WZ - 0.24;
-  var ZONEMESH = { elektrik: [], automotif: [], aircond: [] };
+  // ---------- One building: env_bengkel_auto stretched to 21 x 18 m, split into 3 bays by partition walls ----------
+  var SX = 1.75, SZ = 1.8, WZ = 5 * SZ, WF = WZ - 0.24; // back wall inner face at z = WF
   var DBG = /lobbydbg/.test(location.search);
   function cut(m, zcut, roofY) {
     // Dollhouse view: drop the part of a wall in front of z = zcut (and above roofY) so the camera can look in
@@ -68,18 +66,14 @@
     m.onAfterRenderObservable.add(function () { sc.clipPlane = null; sc.clipPlane2 = null; });
   }
   function load(f) { return BABYLON.SceneLoader.ImportMeshAsync('', 'models/', f, sc); }
-  // Vehicle workshop: walls squeezed to x -3.1..5.6; its epoxy floor is stretched to cover the whole site.
-  var AK = 8.7 / 13.15, AC = -3.1 + 6.2 * AK;
   var pAuto = load('v_env_bengkel_auto.glb').then(function (r) {
     detach(r).forEach(function (m) {
       var n = m.name;
-      if (/^lantai_epoksi/.test(n)) {
+      if (/^(lantai_epoksi|dinding)/.test(n)) {
         m.scaling.x *= SX; m.scaling.z *= SZ; m.position.x *= SX; m.position.z *= SZ;
-      } else if (/^dinding/.test(n)) {
-        m.scaling.x *= AK; m.scaling.z *= SZ; m.position.x = m.position.x * AK + AC; m.position.z *= SZ;
-        cut(m, -(WZ - 0.6), 3.2); ZONEMESH.automotif.push(m); // low walls so the side rooms stay in view
+        if (/^dinding/.test(n)) cut(m, -(WZ - 0.6), 4.7); // roof and front wall off
       } else if (/^pintu_gulung/.test(n)) {
-        m.scaling.x *= AK; m.position.x = m.position.x * AK + AC; m.position.z = WZ + (m.position.z - 5.15); cut(m, -100, 3.2);
+        m.position.z = WZ + (m.position.z - 5.15); // roller door stays in the wall opening (centre)
       } else if (/^rak_alat/.test(n)) {
         // Rack stood on the front wall; turn it to face the room from the back wall (moved below).
         m.scaling.x *= 0.3; m.position.x = 0; m.position.z = 0;
@@ -89,43 +83,48 @@
       // Ceiling lights hang between the camera and the wall tools; the view is from above, so leave them out
       if (/^lampu/.test(n)) m.setEnabled(false);
       else if (!/^lantai/.test(n)) sg.addShadowCaster(m);
-      if (DBG) { var b = bbOf([m]); console.log('LOBBYDBG room ' + n + ' ' + b.min.toString() + ' ' + b.max.toString()); }
     });
     var rk = sc.meshes.filter(function (m) { return /^rak_alat/.test(m.name); });
-    if (rk.length) { var b = bbOf(rk), dz = WZ - b.max.z - 0.02, dx = 3.2 - (b.min.x + b.max.x) / 2; rk.forEach(function (m) { m.position.z += dz; m.position.x += dx; }); }
+    if (rk.length) { var b = bbOf(rk), dz = WZ - b.max.z - 0.02, dx = 3.7 - (b.min.x + b.max.x) / 2; rk.forEach(function (m) { m.position.z += dz; m.position.x += dx; }); }
   }).catch(function (e) { console.warn('room auto', e); });
-  // Electrical lab: the whole env_bengkel_elektrik room (10 x 8 m) on the left, its right wall next to the workshop.
+  // Partition walls between the bays (2.4 m high, open at the front so you can walk in)
+  var partM = pm('part', '#d8d3ca', 0.85), trimM = { elektrik: pm('trimE', '#f0b400', 0.6), aircond: pm('trimA', '#2a9ad8', 0.6) };
+  [[-3.2, 'elektrik'], [5.45, 'aircond']].forEach(function (p) {
+    var len = WF + 0.8, cz = (WF - 0.8) / 2;
+    box('part_' + p[1], 0.1, 2.4, len, p[0], 1.2, cz, partM, true);
+    box('partTrim_' + p[1], 0.12, 0.08, len, p[0], 2.44, cz, trimM[p[1]]);
+  });
+  // Electrical bay: floor and work benches from env_bengkel_elektrik (its own walls are not needed inside one building)
   var BENCH_TOP = 0.9;
   var pElek = load('v_env_bengkel_elektrik.glb').then(function (r) {
-    var ms = detach(r), shell = ms.filter(function (m) { return /^(lantai|dinding|rak_kabel)/.test(m.name); });
+    var ms = detach(r);
     var bench = ms.filter(function (m) { return /^bangku/.test(m.name); }), sign = ms.filter(function (m) { return /^papan/.test(m.name); });
-    var wb = bbOf(ms.filter(function (m) { return /^dinding/.test(m.name); })), dx = -3.15 - wb.max.x, dz = (WF + 0.08) - wb.max.z;
-    shell.forEach(function (m) {
-      m.position.x += dx; m.position.z += dz;
-      if (/^lantai/.test(m.name)) m.position.y += 0.004;
-      else if (/^rak/.test(m.name)) m.setEnabled(false); // overhead cable tray sits between the camera and the lab
-      else { sg.addShadowCaster(m); cut(m, wb.min.z + dz + 0.5, 3.5); } // 3.5: lab ceiling slab off
-      if (!/^rak/.test(m.name)) ZONEMESH.elektrik.push(m);
-    });
+    var floor = ms.filter(function (m) { return /^lantai/.test(m.name); });
+    ms.forEach(function (m) { if (/^(dinding|rak_kabel)/.test(m.name)) m.setEnabled(false); });
+    floor.forEach(function (m) { m.scaling.x *= 0.73; m.position.x *= 0.73; });
+    var fb = bbOf(floor), fx = -3.25 - fb.max.x, fz = WF - fb.max.z;
+    floor.forEach(function (m) { m.position.x += fx; m.position.z += fz; m.position.y += 0.004; });
     bench.forEach(function (m) { m.scaling.x *= 0.42; m.position.x *= 0.42; sg.addShadowCaster(m); });
     var b = bbOf(bench), bx = -7.2 - (b.min.x + b.max.x) / 2, bz = 3.6 - (b.min.z + b.max.z) / 2;
     bench.forEach(function (m) { m.position.x += bx; m.position.z += bz; });
     sign.forEach(function (m) { m.scaling.x *= 0.5; m.position.x *= 0.5; });
     if (sign.length) { var s = bbOf(sign), sx = -6.8 - (s.min.x + s.max.x) / 2, sz2 = WF - 0.01 - s.max.z, sy = 3.15 - (s.min.y + s.max.y) / 2; sign.forEach(function (m) { m.position.x += sx; m.position.z += sz2; m.position.y += sy; }); }
   }).catch(function (e) { console.warn('room elektrik', e); });
-  // Aircond room: env_bilik (a real room with window, bed and desk) enlarged to 5.4 x 4.4 m, window on the back wall.
-  var DESK = { x: 6.6, z: 5.4, top: 0.77 }, RBX = 1.35, RBZ = 1.25, RCX = 8.53, RCZ = WF + 0.075 - 1.81 * RBZ;
+  // Aircond bay: wood floor, window, bed and desk from env_bilik (a real room where a split unit is installed)
+  var DESK = { x: 10.4, z: 5.4, top: 0.77 }, RBX = 1.35, RBZ = 1.25, RCX = 8.6, RCZ = WF - 1.75 * RBZ;
   var pBilik = load('v_env_bilik.glb').then(function (r) {
     detach(r).forEach(function (m) {
-      if (/^siling/.test(m.name)) { m.setEnabled(false); return; } // ceiling off: view is from above
+      var mat = (m.material && m.material.name) || '';
+      // Inside one building only the room's wood floor is kept from its walls link; ceiling off
+      if (/^siling/.test(m.name) || (/^dinding/.test(m.name) && !/wood/.test(mat))) { m.setEnabled(false); return; }
       if (/^dinding/.test(m.name)) { m.scaling.x *= RBX; m.scaling.z *= RBZ; }
       m.position.x *= RBX; m.position.z *= RBZ;
       m.rotateAround(BABYLON.Vector3.Zero(), BABYLON.Axis.Y, Math.PI);
-      m.position.x += RCX; m.position.z += RCZ; m.position.y += 0.006; // room floor above the workshop floor
+      m.position.x += RCX; m.position.z += RCZ; m.position.y += 0.006; // wood floor sits on the workshop floor
+      if (/^tingkap/.test(m.name)) m.position.z += WF + 0.03 - (RCZ + 1.75 * RBZ); // window set into the building's back wall
       sg.addShadowCaster(m);
-      if (/^dinding/.test(m.name)) { cut(m, RCZ - 1.81 * RBZ + 0.4); ZONEMESH.aircond.push(m); }
     });
-    var d = sc.meshes.filter(function (m) { return /^meja/.test(m.name); });
+    var d = sc.meshes.filter(function (m) { return /^meja/.test(m.name) && m.isEnabled(); });
     if (d.length) { var b = bbOf(d); DESK = { x: (b.min.x + b.max.x) / 2, z: (b.min.z + b.max.z) / 2, top: b.max.y }; }
     if (DBG) ['dinding', 'katil', 'meja', 'tingkap'].forEach(function (k) { var q = sc.meshes.filter(function (m) { return m.name.indexOf(k) === 0; }); if (q.length) { var b = bbOf(q); console.log('LOBBYDBG bilik ' + k + ' ' + b.min.toString() + ' ' + b.max.toString()); } });
   }).catch(function (e) { console.warn('room bilik', e); });
@@ -135,7 +134,7 @@
   var F = -Math.PI / 2, P = Math.PI;
   // k: 1 = the one object you click for that practical. Everything else is set dressing and cannot be clicked.
   var COURSES = [
-    { id: 'elektrik', name: 'Makmal Elektrik', col: '#f0b400', x0: -13.3, x1: -3.15, cz: 4.6, items: [
+    { id: 'elektrik', name: 'Makmal Elektrik', col: '#f0b400', x0: -10.6, x1: -3.25, cz: 4.2, items: [
       { t: 'elektrik', k: 1, n: 'Pasang plag 3-pin', file: 'v_plug_bs1363.glb', x: -6.0, y: 0.47, at: 'wall', rx: F, off: 0.035 },
       { t: 'elektrik', n: 'Soket 13A', file: 'v_wall_socket_13a.glb', x: -6.0, y: 0.45, at: 'wall', rx: F },
       { t: 'elektrik', n: 'Multimeter', file: 'v_multimeter.glb', x: -7.9, z: 3.5, at: 'bench', ry: 0.4 },
@@ -144,12 +143,12 @@
       { t: 'suis', n: 'Kotak DB', file: 'v_db_box.glb', x: -8.2, y: 1.6, at: 'wall', rx: F },
       { t: 'suis', n: 'Papan pendawaian', file: 'v_wiring_board.glb', x: -4.9, z: WF - 0.25, at: 'floor', ry: P },
       { t: 'penjana', n: 'Meter TNB', file: 'v_meter_tnb.glb', x: -9.3, y: 1.7, at: 'wall', ry: P },
-      { t: 'penjana', k: 1, n: 'Penjana', file: 'v_generator_portable.glb', x: -10.6, z: 7.4, at: 'floor', ry: 0.5 },
-      { t: 'penjana', n: 'Gelung kabel', file: 'v_cable_drum.glb', x: -10.8, z: 5.9, at: 'floor', ry: 0 },
+      { t: 'penjana', k: 1, n: 'Penjana', file: 'v_generator_portable.glb', x: -9.6, z: 7.6, at: 'floor', ry: 0.5 },
+      { t: 'penjana', n: 'Gelung kabel', file: 'v_cable_drum.glb', x: -9.6, z: 6.2, at: 'floor', ry: 0 },
       { t: 'solar', n: 'Rak solar', file: 'v_pv_mount.glb', x: -4.6, z: 5.6, at: 'floor', ry: 0 },
       { t: 'solar', k: 1, n: 'Panel solar', file: 'v_pv_panel.glb', x: -4.6, z: 5.6, at: 'on:v_pv_mount.glb', rx: -0.26 },
       { t: 'solar', n: 'Inverter', file: 'v_inverter.glb', x: -3.9, y: 1.9, at: 'wall', ry: P }] },
-    { id: 'aircond', name: 'Bilik Aircond', col: '#2a9ad8', x0: 5.75, x1: 11.3, cz: 5.6, items: [
+    { id: 'aircond', name: 'Bilik Aircond', col: '#2a9ad8', x0: 5.5, x1: 11.9, cz: 5.6, items: [
       { t: 'filter', k: 1, n: 'Servis unit dalam', file: 'v_ac_indoor.glb', x: 7.1, y: 2.35, at: 'wall', ry: P },
       { t: 'aircond', k: 1, n: 'Semak & tambah gas', file: 'v_manifold_gauge.glb', x: 0, z: -0.3, at: 'table', ry: 0 },
       { t: 'aircond', n: 'Remote', file: 'v_remote_ac.glb', x: 0.1, z: 0.15, at: 'table', ry: 0.4 },
@@ -160,7 +159,7 @@
       { t: 'unit', k: 1, n: 'Pasang unit luar', file: 'v_ac_outdoor_1hp.glb', x: 10.8, z: WF - 0.25, at: 'on:v_wall_bracket.glb', ry: P },
       { t: 'unit', n: 'Paip kuprum', file: 'v_copper_pipe_set.glb', x: 8.9, z: 5.4, at: 'floor', ry: 0 },
       { t: 'unit', n: 'Suis pemencil', file: 'v_isolator_switch.glb', x: 10.8, y: 1.7, at: 'wall', ry: P }] },
-    { id: 'automotif', name: 'Bengkel Kenderaan', col: '#e2572f', dx: -5.0, x0: -3.1, x1: 5.1, cz: 4.4, items: [
+    { id: 'automotif', name: 'Bengkel Kenderaan', col: '#e2572f', dx: -5.6, x0: -3.15, x1: 5.4, cz: 4.4, items: [
       { t: 'automotif', n: 'Lif 2 tiang', file: 'v_lift_2post.glb', x: 5.6, z: 5.0, at: 'floor', ry: P / 2 },
       { t: 'automotif', n: 'Kereta', file: 'v_car_sedan.glb', x: 5.6, z: 5.0, at: 'floor', ry: P / 2 },
       { t: 'automotif', k: 1, n: 'Tukar minyak enjin', file: 'v_oil_drainer.glb', x: 3.6, z: 5.6, at: 'floor' },
@@ -178,8 +177,8 @@
       { t: 'enjin', n: 'Kren enjin', file: 'v_engine_hoist.glb', x: 9.2, z: 3.4, at: 'floor', ry: P / 2 },
       { t: 'enjin', n: 'Dirian enjin', file: 'v_engine_stand.glb', x: 9.2, z: 5.8, at: 'floor', ry: P / 2 },
       { t: 'enjin', k: 1, n: 'Rombak enjin', file: 'v_engine_4cyl.glb', x: 9.2, z: 5.8, at: 'on:v_engine_stand.glb', ry: P / 2 },
-      { t: 'enjin', n: 'Aci engkol', file: 'v_crankshaft.glb', x: 9.7, z: 4.6, at: 'floor', ry: 0 },
-      { t: 'enjin', n: 'Omboh', file: 'v_piston_conrod.glb', x: 9.8, z: 5.1, at: 'floor' },
+      { t: 'enjin', n: 'Aci engkol', file: 'v_crankshaft.glb', x: 9.9, z: 4.6, at: 'floor', ry: 0 },
+      { t: 'enjin', n: 'Omboh', file: 'v_piston_conrod.glb', x: 10.0, z: 5.1, at: 'floor' },
       { t: 'dashboard', k: 1, n: 'Pemeriksaan & pandu uji', file: 'v_car_interior.glb', x: 4.6, z: -0.6, at: 'floor', ry: 0 }] }
   ];
   var BYFILE = {};
@@ -190,6 +189,9 @@
     c.zone = { c: c, zone: 1 };
     var sign = textPlane('sign_' + c.id, 3.0, 0.62, [{ t: c.name, s: 200, b: 1 }, { t: 'Tekan untuk pilih kursus', s: 110 }], c.col, '#ffffff', cx, 4.2, c.cz);
     sign.billboardMode = BABYLON.Mesh.BILLBOARDMODE_Y; sign.metadata = { item: c.zone };
+    // Invisible box over the whole bay: in step 1 a click anywhere in the bay picks the course (only the sign lights up)
+    var zb = BABYLON.MeshBuilder.CreateBox('hit_zone_' + c.id, { width: c.x1 - c.x0, height: 2.4, depth: WF + 1.6 }, sc);
+    zb.position.set(cx, 1.2, (WF - 1.6) / 2); zb.visibility = 0; zb.metadata = { item: c.zone };
     c.group = [sign]; c.sign = sign; c.cx = cx;
   });
 
@@ -229,9 +231,7 @@
   }
   // Rooms first (the aircond desk position comes from the room), then hosts, then the things that sit on them
   var ready = [];
-  var pRooms = Promise.all([pAuto, pElek, pBilik]).then(function () {
-    COURSES.forEach(function (c) { (ZONEMESH[c.id] || []).forEach(function (m) { m.metadata = { item: c.zone }; c.group.push(m); }); });
-  });
+  var pRooms = Promise.all([pAuto, pElek, pBilik]);
   COURSES.forEach(function (c) {
     var hosts = c.items.filter(function (it) { return !/^on:/.test(it.at); }), guests = c.items.filter(function (it) { return /^on:/.test(it.at); });
     ready.push(pRooms.then(function () { return Promise.all(hosts.map(function (it) { return place(c, it); })); }).then(function () { return Promise.all(guests.map(function (it) { return place(c, it); })); }));
