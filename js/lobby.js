@@ -1,20 +1,22 @@
-// Landing page 3D classroom: click an object on a table to open its course.
+// Landing page: one big 3D workshop (env_bengkel_auto, stretched) with every tool placed as in real life.
+// Step 1: click a zone (course) -> camera flies there. Step 2: click a tool -> open its practical module.
 (function () {
   var cv = document.getElementById('lc'), tip = document.getElementById('ltip');
   if (!cv || !window.BABYLON) return;
   var eng = new BABYLON.Engine(cv, true, { preserveDrawingBuffer: true, stencil: true });
   var sc = new BABYLON.Scene(eng);
-  sc.clearColor = new BABYLON.Color4(0.87, 0.91, 0.96, 1);
-  var cam = new BABYLON.ArcRotateCamera('cam', -Math.PI / 2, 1.2, 7.9, new BABYLON.Vector3(0, 1.2, 0.5), sc);
-  cam.lowerAlphaLimit = -Math.PI / 2 - 0.45; cam.upperAlphaLimit = -Math.PI / 2 + 0.45;
-  cam.lowerBetaLimit = 0.9; cam.upperBetaLimit = 1.35;
-  cam.lowerRadiusLimit = 2.2; cam.upperRadiusLimit = 9; cam.wheelPrecision = 60;
-  cam.fov = 0.6; cam.attachControl(cv, true);
-  var hem = new BABYLON.HemisphericLight('h', new BABYLON.Vector3(0, 1, -0.3), sc);
-  hem.intensity = 0.75; hem.groundColor = new BABYLON.Color3(0.45, 0.42, 0.4);
-  var sun = new BABYLON.DirectionalLight('d', new BABYLON.Vector3(-0.4, -1, 0.5), sc);
-  sun.position = new BABYLON.Vector3(4, 8, -4); sun.intensity = 0.9;
-  var sg = new BABYLON.ShadowGenerator(1024, sun); sg.useBlurExponentialShadowMap = true; sg.blurKernel = 16;
+  sc.clearColor = new BABYLON.Color4(0.86, 0.9, 0.95, 1);
+  var HOMEV = { a: -Math.PI / 2, b: 1.02, r: 13.5, t: new BABYLON.Vector3(0, 0.8, 3.6) };
+  var cam = new BABYLON.ArcRotateCamera('cam', HOMEV.a, HOMEV.b, HOMEV.r, HOMEV.t.clone(), sc);
+  cam.lowerAlphaLimit = -Math.PI / 2 - 0.5; cam.upperAlphaLimit = -Math.PI / 2 + 0.5;
+  cam.lowerBetaLimit = 0.6; cam.upperBetaLimit = 1.42;
+  cam.lowerRadiusLimit = 2.5; cam.upperRadiusLimit = 14; cam.wheelPrecision = 40;
+  cam.fov = 0.85; cam.minZ = 0.05; cam.attachControl(cv, true);
+  var hem = new BABYLON.HemisphericLight('h', new BABYLON.Vector3(0, 1, -0.2), sc);
+  hem.intensity = 0.8; hem.groundColor = new BABYLON.Color3(0.5, 0.48, 0.45);
+  var sun = new BABYLON.DirectionalLight('d', new BABYLON.Vector3(-0.35, -1, 0.45), sc);
+  sun.position = new BABYLON.Vector3(6, 14, -6); sun.intensity = 0.85;
+  var sg = new BABYLON.ShadowGenerator(2048, sun); sg.useBlurExponentialShadowMap = true; sg.blurKernel = 12;
   var hl = new BABYLON.HighlightLayer('hl', sc);
 
   function pm(name, hex, rough, metal) {
@@ -38,114 +40,195 @@
       c.fillText(L.t, t.getSize().width / 2, 512 * (i + 1) / (lines.length + 1));
     });
     t.update();
-    var m = new BABYLON.StandardMaterial(n + 'm', sc); m.diffuseTexture = t; m.emissiveColor = new BABYLON.Color3(0.55, 0.55, 0.55);
-    m.specularColor = BABYLON.Color3.Black(); p.material = m; p.position.set(x, y, z);
+    var m = new BABYLON.StandardMaterial(n + 'm', sc); m.diffuseTexture = t; m.emissiveColor = new BABYLON.Color3(0.6, 0.6, 0.6);
+    m.specularColor = BABYLON.Color3.Black(); m.backFaceCulling = false; p.material = m; p.position.set(x, y, z);
     return p;
   }
+  function detach(r) {
+    // Move every mesh of a loaded GLB to world space so parts can be moved one by one.
+    var out = [];
+    r.meshes.forEach(function (m) { if (m.getTotalVertices && m.getTotalVertices() > 0) { m.setParent(null); m.receiveShadows = true; out.push(m); } });
+    return out;
+  }
+  function bbOf(ms) {
+    var mn = new BABYLON.Vector3(1e9, 1e9, 1e9), mx = mn.scale(-1);
+    ms.forEach(function (m) { m.computeWorldMatrix(true); var b = m.getBoundingInfo().boundingBox; mn = BABYLON.Vector3.Minimize(mn, b.minimumWorld); mx = BABYLON.Vector3.Maximize(mx, b.maximumWorld); });
+    return { min: mn, max: mx };
+  }
 
-  // Room
-  var floorT = new BABYLON.DynamicTexture('ft', 512, sc), fc = floorT.getContext();
-  for (var i = 0; i < 8; i++) for (var j = 0; j < 8; j++) { fc.fillStyle = (i + j) % 2 ? '#c9ccd1' : '#d8dbe0'; fc.fillRect(i * 64, j * 64, 64, 64); }
-  floorT.update(); floorT.uScale = 3; floorT.vScale = 2.4;
-  var floorM = new BABYLON.PBRMaterial('fm', sc); floorM.albedoTexture = floorT; floorM.roughness = 0.55; floorM.metallic = 0;
-  var floor = BABYLON.MeshBuilder.CreateGround('floor', { width: 9, height: 7 }, sc); floor.position.z = 0.9;
-  floor.material = floorM; floor.receiveShadows = true;
-  var wallM = pm('wall', '#eef2f6', 0.9), trimM = pm('trim', '#2f6fd1', 0.6), woodM = pm('wood', '#b07a4a', 0.55), legM = pm('leg', '#5b6470', 0.35, 0.8);
-  box('wallB', 9, 3.4, 0.1, 0, 1.7, 3.0, wallM);
-  box('wallL', 0.1, 3.4, 7, -4.5, 1.7, 0.4, wallM);
-  box('wallR', 0.1, 3.4, 7, 4.5, 1.7, 0.4, wallM);
-  box('skirt', 9, 0.12, 0.12, 0, 0.06, 2.93, trimM);
-  // Whiteboard
-  box('wbFrame', 3.3, 0.8, 0.05, 0, 2.8, 2.93, legM);
-  textPlane('wb', 3.2, 0.72, [{ t: 'POLYCC e-Latih', s: 150, b: 1 }, { t: 'Bengkel Amali 3D - pilih kursus anda', s: 80 }], '#ffffff', '#1d3557', 0, 2.8, 2.9);
-  // Windows on side walls
-  var glassM = pm('glass', '#9fd0ff', 0.1, 0.1); glassM.alpha = 0.55;
-  [-1, 1].forEach(function (s) {
-    var w = box('win' + s, 0.05, 1.1, 1.8, s * 4.44, 1.9, 0.6, glassM); w.rotation.y = 0;
-    box('winF' + s, 0.07, 1.2, 0.06, s * 4.44, 1.9, 1.5, legM); box('winF2' + s, 0.07, 1.2, 0.06, s * 4.44, 1.9, -0.3, legM);
-  });
+  // ---------- Room: real workshop model, stretched to 21 x 18 m ----------
+  var SX = 1.75, SZ = 1.8, WZ = 5 * SZ, WX = 6 * SX; // inner back wall z = WZ, side walls x = +-WX
+  BABYLON.SceneLoader.ImportMeshAsync('', 'models/', 'v_env_bengkel_auto.glb', sc).then(function (r) {
+    detach(r).forEach(function (m) {
+      var n = m.name;
+      if (/^(lantai_epoksi|dinding)/.test(n)) {
+        m.scaling.x *= SX; m.scaling.z *= SZ; m.position.x *= SX; m.position.z *= SZ;
+      } else if (/^lampu_siling/.test(n)) {
+        m.scaling.x *= SX * 0.95; m.scaling.z *= SZ * 0.95; m.position.x *= SX; m.position.z *= SZ;
+      } else if (/^pintu_gulung/.test(n)) {
+        m.position.z = WZ + (m.position.z - 5.15); // roller door stays in the wall opening (centre)
+      } else if (/^rak_alat/.test(n)) {
+        // Rack stood on the front wall; turn it to face the room from the back wall (moved below).
+        m.scaling.x *= 0.3; m.position.x = 0; m.position.z = 0;
+        if (m.rotationQuaternion) m.rotationQuaternion = BABYLON.Quaternion.RotationAxis(BABYLON.Axis.Y, Math.PI).multiply(m.rotationQuaternion);
+        else m.rotation.y += Math.PI;
+      }
+      if (/^dinding/.test(n)) {
+        // Cut away the roof and the front wall so the camera can look in (dollhouse view)
+        var roof = new BABYLON.Plane(0, 1, 0, -4.7), front = new BABYLON.Plane(0, 0, -1, -(WZ - 0.6));
+        m.onBeforeRenderObservable.add(function () { sc.clipPlane = roof; sc.clipPlane2 = front; });
+        m.onAfterRenderObservable.add(function () { sc.clipPlane = null; sc.clipPlane2 = null; });
+      } else if (/^lampu/.test(n)) {
+        // Ceiling lights hang between the camera and the wall tools; the view is from above, so leave them out
+        m.setEnabled(false);
+      } else if (!/^lantai/.test(n)) sg.addShadowCaster(m);
+    });
+    // Rack: rotation above flipped it about its own origin; push it back against the wall.
+    var rk = sc.meshes.filter(function (m) { return /^rak_alat/.test(m.name); });
+    if (rk.length) { var b = bbOf(rk), dz = WZ - b.max.z - 0.02, dx = 3.7 - (b.min.x + b.max.x) / 2; rk.forEach(function (m) { m.position.z += dz; m.position.x += dx; }); }
+  }).catch(function (e) { console.warn('room', e); });
+  // Work bench from the electrical workshop model (other parts of that room are not needed here)
+  BABYLON.SceneLoader.ImportMeshAsync('', 'models/', 'v_env_bengkel_elektrik.glb', sc).then(function (r) {
+    var keep = [];
+    detach(r).forEach(function (m) { if (/^bangku_kerja/.test(m.name)) keep.push(m); else if (/^papan_tanda/.test(m.name)) keep.push(m); else m.dispose(); });
+    var bench = keep.filter(function (m) { return /^bangku/.test(m.name); }), sign = keep.filter(function (m) { return /^papan/.test(m.name); });
+    bench.forEach(function (m) { m.scaling.x *= 0.42; m.position.x *= 0.42; sg.addShadowCaster(m); });
+    var b = bbOf(bench), dx = -7.2 - (b.min.x + b.max.x) / 2, dz = 3.6 - (b.min.z + b.max.z) / 2;
+    bench.forEach(function (m) { m.position.x += dx; m.position.z += dz; });
+    BENCH_TOP = 0.9;
+    sign.forEach(function (m) { m.scaling.x *= 0.5; m.position.x *= 0.5; });
+    if (sign.length) { var s = bbOf(sign), sx = -6.8 - (s.min.x + s.max.x) / 2, sz2 = WZ - 0.03 - s.max.z, sy = 3.3 - (s.min.y + s.max.y) / 2; sign.forEach(function (m) { m.position.x += sx; m.position.z += sz2; m.position.y += sy; }); }
+  }).catch(function (e) { console.warn('bench', e); });
+  var BENCH_TOP = 0.9;
 
-  // Tables. Each item opens its own module (main or sub-course).
+  // ---------- Courses (zones) and their tools ----------
+  // at: 'floor' | 'wall' (back wall, y = centre height) | number (base height). flat: model lies face-up, turn it to face the room.
+  var F = -Math.PI / 2, P = Math.PI;
   var COURSES = [
-    { id: 'elektrik', x: -3.05, name: 'Elektrik', col: '#f0b400', items: [
-      { t: 'elektrik', n: 'Plag 3-pin', file: 'v_plug_bs1363.glb', dx: -0.35, dz: -0.1, ry: 0.5, hide: ['cover', 'cover_screw'] },
-      { t: 'suis', n: 'Litar suis lampu', file: 'v_switch_1way.glb', dx: 0.45, dz: 0.1, ry: 0 },
-      { t: 'solar', n: 'Solar PV', file: 'v_pv_panel.glb', dx: -0.85, dz: 1.75, rx: -1.31, ry: 0.55, floor: true },
-      { t: 'penjana', n: 'Penjana', file: 'v_generator_portable.glb', size: 0.6, dx: 0.1, dz: -0.85, ry: 0.4, floor: true }] },
-    { id: 'aircond', x: 0, name: 'Aircond', col: '#2a9ad8', items: [
-      { t: 'aircond', n: 'Tambah gas', file: 'v_ac_indoor.glb', size: 1.3, ry: Math.PI, wall: true },
-      { t: 'aircond', n: 'Tolok manifold', file: 'v_manifold_gauge.glb', size: 0.45, dx: -0.55, dz: 0.05, ry: 0 },
-      { t: 'aircond', n: 'Remote', file: 'v_remote_ac.glb', size: 0.2, dx: -0.05, dz: -0.15, ry: 0.3 },
-      { t: 'filter', n: 'Servis penapis', file: 'v_filter_dirty.glb', size: 0.45, dx: 0.5, dz: 0.1, ry: 0 },
-      { t: 'unit', n: 'Unit luar', file: 'v_ac_outdoor_1hp.glb', size: 0.65, dx: 0.6, dz: -0.85, ry: 0, floor: true }] },
-    { id: 'automotif', x: 3.05, name: 'Automotif', col: '#e2572f', items: [
-      { t: 'automotif', n: 'Tukar minyak', file: 'v_oil_bottle_5w30.glb', size: 0.28, dx: -0.75, dz: 0.1, ry: 0.3 },
-      { t: 'busi', n: 'Palam pencucuh', file: 'v_spark_plug_new.glb', dx: -0.45, dz: -0.25, ry: 0 },
-      { t: 'bateri', n: 'Bateri', file: 'v_car_battery.glb', size: 0.36, dx: -0.05, dz: 0.1, ry: 0.2 },
-      { t: 'enjin', n: 'Rombak enjin', file: 'v_engine_4cyl.glb', size: 0.62, dx: 0.55, dz: 0.1, ry: -0.6 },
-      { t: 'tayar', n: 'Tukar tayar', file: 'v_wheel_assembly.glb', dx: -0.55, dz: -0.9, ry: 0.5, floor: true },
-      { t: 'dashboard', n: 'Papan pemuka', file: 'v_car_interior.glb', dx: 0.45, dz: -1.35, ry: Math.PI, floor: true }] }
+    { id: 'elektrik', name: 'Teknologi Elektrik', col: '#f0b400', x0: -10.3, x1: -3.2, cz: 4.2, items: [
+      { t: 'elektrik', n: 'Plag 3-pin ke soket', file: 'v_plug_bs1363.glb', x: -6.0, y: 0.47, at: 'wall', rx: F, off: 0.035 },
+      { t: 'elektrik', n: 'Soket 13A', file: 'v_wall_socket_13a.glb', x: -6.0, y: 0.45, at: 'wall', rx: F },
+      { t: 'elektrik', n: 'Multimeter', file: 'v_multimeter.glb', x: -7.9, z: 3.5, at: 'bench', ry: 0.4 },
+      { t: 'elektrik', n: 'Set PPE', file: 'v_ppe_set.glb', x: -6.5, z: 3.5, at: 'bench', ry: 0.2 },
+      { t: 'suis', n: 'Suis lampu', file: 'v_switch_1way.glb', x: -7.1, y: 1.35, at: 'wall', rx: F },
+      { t: 'suis', n: 'Kotak DB', file: 'v_db_box.glb', x: -8.2, y: 1.6, at: 'wall', rx: F },
+      { t: 'suis', n: 'Papan pendawaian', file: 'v_wiring_board.glb', x: -4.9, z: WZ - 0.45, at: 'floor', ry: P },
+      { t: 'penjana', n: 'Meter TNB', file: 'v_meter_tnb.glb', x: -9.3, y: 1.7, at: 'wall', ry: P },
+      { t: 'penjana', n: 'Penjana', file: 'v_generator_portable.glb', x: -9.6, z: 7.6, at: 'floor', ry: 0.5 },
+      { t: 'penjana', n: 'Gelung kabel', file: 'v_cable_drum.glb', x: -9.6, z: 6.2, at: 'floor', ry: 0 },
+      { t: 'solar', n: 'Rak solar', file: 'v_pv_mount.glb', x: -4.3, z: 6.0, at: 'floor', ry: 0 },
+      { t: 'solar', n: 'Panel solar', file: 'v_pv_panel.glb', x: -4.3, z: 6.0, at: 'on:v_pv_mount.glb', rx: -0.26 },
+      { t: 'solar', n: 'Inverter', file: 'v_inverter.glb', x: -3.6, y: 1.9, at: 'wall', ry: P }] },
+    { id: 'aircond', name: 'Penyejukan & Aircond', col: '#2a9ad8', dx: 7.7, x0: 5.0, x1: 10.3, cz: 5.6, items: [
+      { t: 'aircond', n: 'Unit dalam', file: 'v_ac_indoor.glb', x: -1.4, y: 2.6, at: 'wall', ry: P },
+      { t: 'aircond', n: 'Tolok manifold', file: 'v_manifold_gauge.glb', x: -1.9, z: 6.3, at: 'table', ry: 0 },
+      { t: 'aircond', n: 'Remote', file: 'v_remote_ac.glb', x: -1.3, z: 6.15, at: 'table', ry: 0.4 },
+      { t: 'aircond', n: 'Tong R410A', file: 'v_r410a_cylinder.glb', x: -0.3, z: 6.0, at: 'floor' },
+      { t: 'aircond', n: 'Pam vakum', file: 'v_vacuum_pump.glb', x: 0.3, z: 5.6, at: 'floor', ry: 0.3 },
+      { t: 'filter', n: 'Penapis kotor', file: 'v_filter_dirty.glb', x: -0.8, z: 6.35, at: 'table', ry: 0 },
+      { t: 'unit', n: 'Pendakap dinding', file: 'v_wall_bracket.glb', x: 1.3, y: 0.75, at: 'wall', ry: P },
+      { t: 'unit', n: 'Unit luar', file: 'v_ac_outdoor_1hp.glb', x: 1.3, z: WZ - 0.3, at: 'on:v_wall_bracket.glb', ry: P },
+      { t: 'unit', n: 'Paip kuprum', file: 'v_copper_pipe_set.glb', x: 0.3, z: WZ - 0.15, at: 'floor', ry: P },
+      { t: 'unit', n: 'Suis pemencil', file: 'v_isolator_switch.glb', x: 2.35, y: 1.5, at: 'wall', ry: P }] },
+    { id: 'automotif', name: 'Servis Kenderaan', col: '#e2572f', dx: -5.6, x0: -3.0, x1: 4.8, cz: 4.4, items: [
+      { t: 'automotif', n: 'Lif 2 tiang', file: 'v_lift_2post.glb', x: 5.6, z: 5.0, at: 'floor', ry: P / 2, noHover: 1 },
+      { t: 'automotif', n: 'Kereta', file: 'v_car_sedan.glb', x: 5.6, z: 5.0, at: 'floor', ry: P / 2, noHover: 1 },
+      { t: 'automotif', n: 'Bekas minyak', file: 'v_oil_drainer.glb', x: 3.6, z: 5.6, at: 'floor' },
+      { t: 'automotif', n: 'Tong minyak terpakai', file: 'v_oil_drum_used.glb', x: 3.5, z: WZ - 0.5, at: 'floor' },
+      { t: 'automotif', n: 'Minyak 5W-30', file: 'v_oil_bottle_5w30.glb', x: 3.5, z: WZ - 0.5, at: 'on:v_oil_drum_used.glb', ry: 0.4 },
+      { t: 'busi', n: 'Kotak alat', file: 'v_toolbox.glb', x: 9.0, z: WZ - 0.9, at: 'floor', ry: P },
+      { t: 'busi', n: 'Palam pencucuh', file: 'v_spark_plug_new.glb', x: 9.0, z: WZ - 0.9, at: 'on:v_toolbox.glb' },
+      { t: 'bateri', n: 'Bateri', file: 'v_car_battery.glb', x: 7.2, z: 0.2, at: 'floor', ry: 0.3 },
+      { t: 'bateri', n: 'Kabel jumper', file: 'v_jumper_cables.glb', x: 7.6, z: -0.6, at: 'floor', ry: 0.2 },
+      { t: 'tayar', n: 'Jek troli', file: 'v_trolley_jack.glb', x: 4.0, z: 1.4, at: 'floor', ry: P / 2 },
+      { t: 'tayar', n: 'Penyangga', file: 'v_jack_stand.glb', x: 3.4, z: 2.6, at: 'floor' },
+      { t: 'tayar', n: 'Sendal roda', file: 'v_wheel_chock.glb', x: 6.5, z: 2.0, at: 'floor', ry: P / 2 },
+      { t: 'tayar', n: 'Roda', file: 'v_wheel_assembly.glb', x: 8.4, z: 1.3, at: 'floor', ry: 0.3 },
+      { t: 'tayar', n: 'Pengisi angin', file: 'v_tyre_inflator.glb', x: 8.9, z: 0.4, at: 'floor', ry: 0 },
+      { t: 'enjin', n: 'Kren enjin', file: 'v_engine_hoist.glb', x: 9.2, z: 3.4, at: 'floor', ry: P / 2 },
+      { t: 'enjin', n: 'Dirian enjin', file: 'v_engine_stand.glb', x: 9.2, z: 5.8, at: 'floor', ry: P / 2 },
+      { t: 'enjin', n: 'Enjin', file: 'v_engine_4cyl.glb', x: 9.2, z: 5.8, at: 'on:v_engine_stand.glb', ry: P / 2 },
+      { t: 'enjin', n: 'Aci engkol', file: 'v_crankshaft.glb', x: 9.9, z: 4.6, at: 'floor', ry: 0 },
+      { t: 'enjin', n: 'Omboh', file: 'v_piston_conrod.glb', x: 10.0, z: 5.1, at: 'floor' },
+      { t: 'dashboard', n: 'Papan pemuka', file: 'v_car_interior.glb', x: 4.6, z: -0.6, at: 'floor', ry: 0 }] }
   ];
-  var TOP = 0.8, Z = 0.55, TW = 2.0, TD = 1.0;
-  function load(c, it) {
+  var BYFILE = {};
+
+  // Floor tape around each zone and a hanging sign
+  COURSES.forEach(function (c) {
+    var cx = (c.x0 + c.x1) / 2, w = c.x1 - c.x0, z0 = -1.6, z1 = WZ - 0.05, d = z1 - z0, tm = pm('tape_' + c.id, c.col, 0.6);
+    c.group = [];
+    [[cx, z0, w, 0.08], [c.x0, (z0 + z1) / 2, 0.08, d], [c.x1, (z0 + z1) / 2, 0.08, d]].forEach(function (s, k) {
+      c.group.push(box('tape_' + c.id + k, s[2], 0.012, s[3], s[0], 0.08, s[1], tm));
+    });
+    var sign = textPlane('sign_' + c.id, 3.0, 0.62, [{ t: c.name, s: 200, b: 1 }, { t: 'Tekan untuk pilih kursus', s: 110 }], c.col, '#ffffff', cx, 4.2, c.cz);
+    sign.billboardMode = BABYLON.Mesh.BILLBOARDMODE_Y; c.group.push(sign);
+    c.sign = sign; c.cx = cx;
+    c.group.forEach(function (m) { m.metadata = { item: c.items[0] }; });
+  });
+  // Small service table for the aircond zone
+  var tblM = pm('tbl', '#8a939e', 0.4, 0.7), topM = pm('tblTop', '#c9a27a', 0.6);
+  var TABLE_TOP = 0.86;
+  var atbl = [box('atop', 1.8, 0.05, 0.7, 6.35, TABLE_TOP - 0.025, 6.25, topM, true)];
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (o, k) { atbl.push(box('aleg' + k, 0.05, TABLE_TOP - 0.05, 0.05, 6.35 + o[0] * 0.85, (TABLE_TOP - 0.05) / 2, 6.25 + o[1] * 0.3, tblM, true)); });
+  atbl.forEach(function (m) { m.metadata = { item: COURSES[1].items[0] }; });
+
+  function place(c, it) {
     it.c = c; it.meshes = []; it.col = c.col;
-    BABYLON.SceneLoader.ImportMeshAsync('', 'models/', it.file, sc).then(function (r) {
+    return BABYLON.SceneLoader.ImportMeshAsync('', 'models/', it.file, sc).then(function (r) {
       var root = r.meshes[0];
       r.meshes.forEach(function (m) {
-        if (it.hide && it.hide.indexOf(m.name) >= 0) m.setEnabled(false);
         if (m.getTotalVertices && m.getTotalVertices() > 0) { sg.addShadowCaster(m); m.receiveShadows = true; m.metadata = { item: it }; it.meshes.push(m); }
       });
       var piv = new BABYLON.TransformNode('piv_' + it.file, sc); root.parent = piv;
-      // Real-life size: generated models are in metres, so no scaling.
-      piv.rotation.set(it.rx || 0, it.ry || 0, 0);
-      var bb = root.getHierarchyBoundingVectors(true);
-      var ctr = bb.min.add(bb.max).scale(0.5), x = c.x + (it.dx || 0), z = Z + (it.dz || 0), base = it.floor ? 0.005 : TOP + 0.01;
-      if (it.wall) piv.position.set(x - ctr.x, 2.05 - ctr.y, 2.95 - bb.max.z);
-      else piv.position.set(x - ctr.x, base - bb.min.y, z - ctr.z);
-      bb = root.getHierarchyBoundingVectors(true);
-      // Invisible click area so small real-size items (plug, spark plug) are easy to press
-      var ext = bb.max.subtract(bb.min), hc = bb.min.add(bb.max).scale(0.5);
-      var hit = BABYLON.MeshBuilder.CreateBox('hit_' + it.file, { width: Math.max(ext.x, 0.3), height: Math.max(ext.y, 0.3), depth: Math.max(ext.z, 0.3) }, sc);
-      hit.position.copyFrom(hc); hit.visibility = 0; hit.metadata = { item: it }; hit.setParent(piv); it.meshes.push(hit);
-      // Small name tag above the item
-      if (!it.wall) {
-        var tag = textPlane('tag_' + it.file, 0.46, 0.11, [{ t: it.n, s: 260, b: 1 }], 'rgba(255,255,255,0.95)', '#1d3557', x, bb.max.y + 0.1, z);
-        tag.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; tag.metadata = { item: it }; it.meshes.push(tag);
+      piv.rotation.set(it.rx || 0, it.ry || 0, 0); // real-life size, metres
+      var bb = root.getHierarchyBoundingVectors(true), ctr = bb.min.add(bb.max).scale(0.5);
+      var x = it.x + (c.dx || 0), z = it.z;
+      if (it.at === 'wall') {
+        piv.position.set(x - ctr.x, it.y - ctr.y, (WZ - 0.24 - (it.off || 0)) - bb.max.z); // back wall face is ~0.24 m in front of WZ
+      } else {
+        var base = 0;
+        if (it.at === 'bench') base = BENCH_TOP;
+        else if (it.at === 'table') base = TABLE_TOP;
+        else if (/^on:/.test(it.at)) { var host = BYFILE[it.at.slice(3)]; base = host ? host.top : 0; }
+        piv.position.set(x - ctr.x, base + 0.003 - bb.min.y, (z === undefined ? WZ : z) - ctr.z);
       }
-      if (!it.wall) { it.piv = piv; it.y = piv.position.y; it.ry0 = piv.rotation.y; }
+      bb = root.getHierarchyBoundingVectors(true);
+      it.top = bb.max.y; BYFILE[it.file] = it;
+      if (/lobbydbg/.test(location.search)) console.log('LOBBYDBG ' + it.file + ' min ' + bb.min.toString() + ' max ' + bb.max.toString());
+      var ext = bb.max.subtract(bb.min), hc = bb.min.add(bb.max).scale(0.5);
+      if (Math.max(ext.x, ext.y, ext.z) < 1.0) { var hit = BABYLON.MeshBuilder.CreateBox('hit_' + it.file, { width: Math.max(ext.x, 0.28), height: Math.max(ext.y, 0.28), depth: Math.max(ext.z, 0.28) }, sc);
+      hit.position.copyFrom(hc); hit.visibility = 0; hit.metadata = { item: it }; hit.setParent(piv); it.meshes.push(hit); }
+      var tag = textPlane('tag_' + it.file, 0.08 * it.n.length + 0.2, 0.16, [{ t: it.n, s: 280, b: 1 }], 'rgba(255,255,255,0.95)', '#1d3557', hc.x, bb.max.y + 0.14, hc.z - (it.at === 'wall' ? 0.1 : 0));
+      tag.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL; tag.metadata = { item: it }; tag.isVisible = false; it.tag = tag; it.meshes.push(tag);
+      it.piv = piv; it.y = piv.position.y; it.ry0 = piv.rotation.y;
     }).catch(function (e) { console.warn('lobby model', it.file, e); });
   }
+  // Load hosts before the things that sit on them
+  var ready = [];
   COURSES.forEach(function (c) {
-    var main = c.items[0], grp = [];
-    grp.push(box('top_' + c.id, TW, 0.06, TD, c.x, TOP - 0.03, Z, woodM, true));
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (o, k) {
-      grp.push(box('leg_' + c.id + k, 0.06, TOP - 0.06, 0.06, c.x + o[0] * (TW / 2 - 0.08), (TOP - 0.06) / 2, Z + o[1] * (TD / 2 - 0.08), legM, true));
-    });
-    grp.push(box('str_' + c.id, TW, 0.08, 0.02, c.x, TOP - 0.1, Z - TD / 2 - 0.01, pm('c_' + c.id, c.col, 0.5)));
-    var sign = textPlane('sign_' + c.id, 1.5, 0.36, [{ t: c.name, s: 200, b: 1 }, { t: 'Tekan alat untuk pilih modul', s: 95 }], c.col, '#ffffff', c.x, 2.4, Z + 0.45);
-    sign.billboardMode = BABYLON.Mesh.BILLBOARDMODE_Y;
-    if (c.id === 'aircond') { sign.dispose(); sign = textPlane('sign_' + c.id, 1.5, 0.36, [{ t: 'Aircond', s: 200, b: 1 }, { t: 'Tekan unit dinding: tambah gas', s: 95 }], c.col, '#ffffff', c.x, 1.45, 2.85); }
-    grp.push(sign);
-    grp.forEach(function (m) { m.metadata = { item: main }; });
-    c.group = grp;
-    c.items.forEach(function (it) { load(c, it); });
+    var hosts = c.items.filter(function (it) { return !/^on:/.test(it.at); }), guests = c.items.filter(function (it) { return /^on:/.test(it.at); });
+    var p = Promise.all(hosts.map(function (it) { return place(c, it); })).then(function () { return Promise.all(guests.map(function (it) { return place(c, it); })); });
+    ready.push(p);
   });
 
-  // Two steps: 1) pick a course (camera zooms to its table), 2) pick a tool to open the practical.
-  var focus = null, hint = document.getElementById('lhint'), back = document.getElementById('lback');
-  var HOME = { a: cam.alpha, b: cam.beta, r: cam.radius, t: cam.target.clone() }, fly = null;
-  function flyTo(a, b, r, t) {
-    fly = { k: 0, a0: cam.alpha, b0: cam.beta, r0: cam.radius, t0: cam.target.clone(), a: a, b: b, r: r, t: t };
-  }
+  // ---------- Two-step selection ----------
+  var focus = null, hint = document.getElementById('lhint'), back = document.getElementById('lback'), fly = null;
+  function flyTo(a, b, r, t) { fly = { k: 0, a0: cam.alpha, b0: cam.beta, r0: cam.radius, t0: cam.target.clone(), a: a, b: b, r: r, t: t }; }
   function setFocus(c) {
     focus = c; setHover(null);
+    COURSES.forEach(function (k) {
+      k.items.forEach(function (it) { if (it.tag) it.tag.isVisible = (k === c); });
+      if (k.sign) k.sign.isVisible = !c || k === c;
+    });
     if (c) {
-      flyTo(-Math.PI / 2, 1.1, 2.9, new BABYLON.Vector3(c.x, c.id === 'aircond' ? 1.05 : 0.85, Z - 0.25));
+      var FV = { elektrik: [6.6, 6.0, 1.12], aircond: [7.0, 5.0, 1.1], automotif: [8.2, 3.8, 1.08] }[c.id];
+      flyTo(-Math.PI / 2, FV[2], FV[0], new BABYLON.Vector3(c.cx, 0.9, FV[1]));
       hint.textContent = 'Langkah 2: ' + c.name + ' - tekan alat untuk masuk amali';
       back.style.display = 'block';
     } else {
-      flyTo(HOME.a, HOME.b, HOME.r, HOME.t.clone());
-      hint.textContent = 'Langkah 1: tekan meja kursus yang anda mahu';
+      flyTo(HOMEV.a, HOMEV.b, HOMEV.r, HOMEV.t.clone());
+      hint.textContent = 'Langkah 1: tekan kawasan kursus yang anda mahu';
       back.style.display = 'none';
     }
   }
@@ -154,19 +237,19 @@
 
   var hover = null, hoverMeshes = [];
   function setHover(it) {
-    // Overview: a hover marks the whole course. Focused: a hover marks one tool.
     var key = it ? (focus === it.c ? it : it.c) : null;
     if (hover === key) return;
     hoverMeshes.forEach(function (m) { hl.removeMesh(m); });
     hover = key; hoverMeshes = [];
     if (key) {
-      var ms = key.items ? key.group.concat.apply(key.group.slice(), key.items.map(function (x) { return x.meshes; })) : key.meshes;
-      ms.forEach(function (m) { if (m.isEnabled() && !/^(tag|hit)_/.test(m.name)) { hl.addMesh(m, BABYLON.Color3.FromHexString(it.col)); hoverMeshes.push(m); } });
+      var ms = key.items ? key.group.slice() : key.meshes;
+      if (key.items) key.items.forEach(function (x) { if (x.meshes && x.meshes.length < 60) ms = ms.concat(x.meshes); });
+      ms.forEach(function (m) { if (m.isEnabled() && m.isVisible && !/^(tag|hit)_/.test(m.name)) { hl.addMesh(m, BABYLON.Color3.FromHexString(it.col)); hoverMeshes.push(m); } });
     }
     cv.style.cursor = key ? 'pointer' : 'default';
   }
   function pickC(x, y) {
-    var p = sc.pick(x, y, function (m) { return m.metadata && m.metadata.item && m.isEnabled(); });
+    var p = sc.pick(x, y, function (m) { return m.metadata && m.metadata.item && m.isEnabled() && (m.isVisible || /^hit_/.test(m.name)); });
     return p && p.hit ? p.pickedMesh.metadata.item : null;
   }
   sc.onPointerObservable.add(function (pi) {
@@ -181,37 +264,40 @@
     }
   });
   window.LOBBY = { scene: sc, courses: COURSES, pick: pickC, focus: setFocus };
-  var fq = /[?&]focus=(\w+)/.exec(location.search);
-  if (fq) COURSES.forEach(function (c) { if (c.id === fq[1]) setFocus(c); });
-  if (/lobbytest/.test(location.search)) setTimeout(function () {
-    COURSES.forEach(function (c) {
-      c.items.forEach(function (it) {
-        var m = it.meshes.filter(function (q) { return q.isEnabled() && !/^(tag|hit)_/.test(q.name); })[0];
-        if (!m) { console.log('LOBBYTEST ' + it.file + ' NOTLOADED'); return; }
-        var p = BABYLON.Vector3.Project(m.getBoundingInfo().boundingBox.centerWorld, BABYLON.Matrix.Identity(), sc.getTransformMatrix(), cam.viewport.toGlobal(eng.getRenderWidth(), eng.getRenderHeight()));
-        var got = pickC(p.x, p.y);
-        console.log('LOBBYTEST ' + it.file + ' want ' + it.t + ' got ' + (got ? got.t + (got === it ? ' OK' : ' OTHER') : 'NONE'));
+  Promise.all(ready).then(function () {
+    var fq = /[?&]focus=(\w+)/.exec(location.search);
+    if (fq) COURSES.forEach(function (c) { if (c.id === fq[1]) { setFocus(c); fly.k = 1; } });
+    if (/lobbytest/.test(location.search)) setTimeout(function () {
+      COURSES.forEach(function (c) {
+        setFocus(c); fly.k = 1; sc.render();
+        c.items.forEach(function (it) {
+          var m = it.meshes.filter(function (q) { return /^hit_/.test(q.name); })[0] || it.meshes.filter(function (q) { return !/^tag_/.test(q.name); }).sort(function (a, b) { return b.getTotalVertices() - a.getTotalVertices(); })[0];
+          if (!m) { console.log('LOBBYTEST ' + it.file + ' NOTLOADED'); return; }
+          m.computeWorldMatrix(true);
+          var p = BABYLON.Vector3.Project(m.getBoundingInfo().boundingBox.centerWorld, BABYLON.Matrix.Identity(), sc.getTransformMatrix(), cam.viewport.toGlobal(eng.getRenderWidth(), eng.getRenderHeight()));
+          var got = pickC(p.x, p.y);
+          console.log('LOBBYTEST ' + it.file + ' want ' + it.t + ' got ' + (got ? got.t + (got === it ? ' OK' : ' OTHER:' + got.file) : 'NONE'));
+        });
       });
-    });
-  }, 9000);
+    }, 1500);
+  });
 
   var t0 = performance.now();
   sc.onBeforeRenderObservable.add(function () {
     var t = (performance.now() - t0) / 1000;
     if (fly) {
-      fly.k = Math.min(1, fly.k + eng.getDeltaTime() / 900);
+      fly.k = Math.min(1, fly.k + eng.getDeltaTime() / 1000);
       var e = fly.k < 0.5 ? 2 * fly.k * fly.k : 1 - Math.pow(-2 * fly.k + 2, 2) / 2;
       cam.alpha = fly.a0 + (fly.a - fly.a0) * e; cam.beta = fly.b0 + (fly.b - fly.b0) * e;
       cam.radius = fly.r0 + (fly.r - fly.r0) * e;
       cam.target.copyFrom(BABYLON.Vector3.Lerp(fly.t0, fly.t, e));
       if (fly.k >= 1) fly = null;
     }
+    // Hovered tool lifts a little (big or fixed items stay put)
     COURSES.forEach(function (c) {
-      c.items.forEach(function (it, i) {
-        if (!it.piv) return;
-        var h = hover === it;
-        it.piv.position.y = it.y + (h ? 0.05 + 0.015 * Math.sin(t * 4) : 0);
-        it.piv.rotation.y = it.ry0 + (h ? Math.sin(t * 1.5) * 0.3 : 0);
+      c.items.forEach(function (it) {
+        if (!it.piv || it.noHover || it.at === 'wall') return;
+        it.piv.position.y = it.y + (hover === it ? 0.04 + 0.012 * Math.sin(t * 4) : 0);
       });
     });
   });
